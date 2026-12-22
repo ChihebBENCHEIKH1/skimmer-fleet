@@ -1,0 +1,12 @@
+.venv/
+data/
+__pycache__/
+firmware/test_move
+firmware/test_pump
+firmware/test_vision
+*.blend1
+simulator/fleet
+simulator/test_device
+backend/build/
+backend/.gradle/
+backend/.kotlin/
