@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Box preview</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #eef3f4; --card: #ffffff; --ink: #14252d; --soft: #54686f; --line: #d5dfe2;
+  --water: #cfe3e8; --deep: #bdd7de; --shore: #8fb1ba; --inside: #a5cbd6;
+  --action: #0b5c73; --on-action: #ffffff; --pumping: #257de0; --idle: #ffffff; --idle-line: #4d727e;
+  --warning: #fbb315; --critical: #dc3c3d; --offline: #7a8b91;
+  --rim: #e4703a; --shell: #f4f6f6; --shell-line: #8a9ba1; --net: #1f8f78; --panel: #2c4a78; --dark: #26343a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0d1518; --card: #142025; --ink: #e6eff1; --soft: #9bb0b7; --line: #26373d;
+    --water: #17323b; --deep: #1c3d48; --shore: #3f6673; --inside: #2a5a69;
+    --action: #7cc6da; --on-action: #0d1518; --pumping: #58a4f5; --idle: #142025; --idle-line: #a9c6cf; --offline: #8b9ca2;
+    --rim: #e4703a; --shell: #c9d3d6; --shell-line: #6f8288; --net: #37b497; --panel: #4b6ea6; --dark: #0a1114;
+  }
+}
+* { box-sizing: border-box; margin: 0; }
+body { max-width: 1240px; margin: 0 auto; padding: 24px 16px 48px; background: var(--page); color: var(--ink);
+  font: 16px/1.5 "Avenir Next", "Segoe UI", Ubuntu, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+h1 { font-size: 1.75rem; line-height: 1.2; }
+h2 { font-size: 1.125rem; line-height: 1.3; }
+h3 { font-size: 1rem; margin-top: 20px; }
+ul, ol { list-style: none; padding: 0; }
+dt, .soft { color: var(--soft); font-size: 0.875rem; }
+dd { font-weight: 600; }
+header p { color: var(--soft); max-width: 75ch; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 20px; align-items: start; }
+section { min-width: 0; padding: 20px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+svg { display: block; width: 100%; }
+#box { margin-top: 12px; border-radius: 8px; background: var(--page); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+.head { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 12px; }
+button, select { font: inherit; min-height: 40px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+button { font-weight: 600; cursor: pointer; }
+button.main { background: var(--action); color: var(--on-action); border-color: transparent; }
+button:disabled { opacity: 0.5; cursor: default; }
+:focus-visible { outline: 3px solid var(--pumping); outline-offset: 2px; }
+#hint { min-height: 1.5em; margin-top: 12px; font-weight: 600; }
+#lake { max-height: 420px; margin-top: 8px; }
+#lake.placing { cursor: crosshair; }
+.shore { fill: var(--water); stroke: var(--shore); stroke-width: 3; }
+.deep { fill: var(--deep); }
+.pier { fill: var(--dark); stroke: var(--card); stroke-width: 2; }
+#lake text { fill: var(--ink); font-size: 26px; text-anchor: middle; paint-order: stroke; stroke: var(--water); stroke-width: 6px; }
+.mark { cursor: pointer; }
+.mark .hit { fill: transparent; }
+.mark .body { fill: var(--idle); stroke: var(--idle-line); stroke-width: 4; }
+.mark .fill { fill: none; stroke: var(--rim); stroke-width: 8; }
+.pumping .body { fill: var(--pumping); stroke: var(--card); }
+.moving .body { fill: var(--action); stroke: var(--card); }
+.stopped .body { fill: var(--critical); stroke: var(--card); }
+.low .body { fill: var(--warning); stroke: var(--card); }
+.offline .body { fill: none; stroke: var(--offline); stroke-dasharray: 6 5; }
+.offline .fill { opacity: 0.35; }
+.chosen .ring { fill: none; stroke: var(--ink); stroke-width: 4; }
+.path { stroke: var(--action); stroke-width: 5; stroke-dasharray: 4 12; stroke-linecap: round; }
+.goal { fill: none; stroke: var(--action); stroke-width: 5; }
+.bars li { display: grid; grid-template-columns: 5.5rem 1fr 7rem; gap: 12px; align-items: center; padding: 6px 0; }
+.bar { height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--rim); border-radius: 5px; }
+.bars span:last-child { text-align: right; font-size: 0.875rem; }
+.log li { padding: 6px 0; border-top: 1px solid var(--line); font-size: 0.875rem; }
+.log { margin-top: 8px; min-height: 9.5rem; }
+#steps li { padding: 2px 0; color: var(--soft); }
+#steps li.done { color: var(--ink); font-weight: 600; }
+.sea { fill: var(--water); } .surface { stroke: var(--shore); stroke-width: 3; fill: none; }
+.shell { fill: var(--shell); stroke: var(--shell-line); stroke-width: 2; } .hollow { fill: var(--page); } .in { fill: var(--inside); }
+.rim { fill: var(--rim); } .panel { fill: var(--panel); stroke: var(--shell); stroke-width: 2; } .arm { stroke: var(--shell-line); stroke-width: 7; fill: none; }
+.net { fill: none; stroke: var(--net); stroke-width: 2.5; } .dark { fill: var(--dark); } .cone { fill: var(--warning); opacity: 0.16; }
+.seen { fill: none; stroke: var(--rim); stroke-width: 3; } .flow { stroke: var(--pumping); stroke-width: 4; stroke-linecap: round; fill: none; }
+.prop { fill: var(--shell-line); } .level { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 4; }
+#box text { fill: var(--ink); font-size: 16px; }
+#level-text { paint-order: stroke; stroke: var(--water); stroke-width: 6px; }
+.real { position: sticky; top: 16px; }
+@media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); } .real { position: static; } }
+@media (max-width: 560px) { #box .label { display: none; } #box text { font-size: 28px; } #lake text { font-size: 44px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Box preview</h1>
+  <p>A design preview that runs only in this browser. It follows the rules of the C pump code, but it is not connected to the server yet. One second here is 30 seconds on the lake, and the bag fills faster than in real life.</p>
+</header>
+<main>
+  <section class="real" aria-labelledby="real-title">
+    <h2 id="real-title">The box: what really happens</h2>
+    <svg id="box" viewBox="0 -100 760 560" role="img" aria-label="Side view of the chosen box, cut open"></svg>
+    <dl class="facts">
+      <div><dt>Doing</dt><dd id="real-state">-</dd></div>
+      <div><dt>Water level</dt><dd id="real-level">-</dd></div>
+      <div><dt>Really in the bag</dt><dd id="real-bag">-</dd></div>
+      <div><dt>Battery</dt><dd id="real-battery">-</dd></div>
+    </dl>
+    <div class="row">
+      <button id="throw">Throw in trash</button>
+      <button id="empty">Empty the bag</button>
+      <button id="cut" aria-pressed="false">Cut the connection</button>
+      <button id="pause">Pause</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="app-title">
+    <div class="head">
+      <h2 id="app-title">The app: what you would see</h2>
+      <button id="add" class="main">Add a box</button>
+    </div>
+    <p id="hint" role="status"></p>
+    <ol id="steps" hidden></ol>
+    <svg id="lake" viewBox="-500 -480 1000 960" role="img" aria-label="Map of the lake with every box"></svg>
+    <div class="head"><h3 id="app-name">Box 1</h3><label class="soft">Show <select id="choice"></select></label></div>
+    <dl class="facts">
+      <div><dt>State</dt><dd id="app-state">-</dd></div>
+      <div><dt>Bag</dt><dd id="app-bag">-</dd></div>
+      <div><dt>Battery</dt><dd id="app-battery">-</dd></div>
+      <div><dt>Last message</dt><dd id="app-seen">-</dd></div>
+    </dl>
+    <div class="row">
+      <button id="move">Move it</button>
+      <button id="pier">Bring it to the pier</button>
+      <button id="stop">Stop</button>
+    </div>
+    <h3>Empty these next</h3>
+    <ul class="bars" id="bars"></ul>
+    <h3>Orders and messages</h3>
+    <ul class="log" id="log"></ul>
+  </section>
+</main>
+<script>
+'use strict'
+// ---- Rules. Same values as firmware/pump_control.c and design/budget.py where they exist there. ----
+const SPEED = 30, PICTURE_S = 15, HOLD_S = 60, RUN_S = 600, REST_S = 120, MESSAGE_S = 30, SILENT_S = 90, STORED_MAX = 100
+const LEVEL_REST = 510, LEVEL_EMPTY_BAG = 460, LEVEL_BLOCKED = 380
+const BATTERY_WH = 128, PUMP_W = 30, BOARD_W = 0.4, SUN_W = 16, MOTORS_W = 14, METRES_PER_S = 0.3
+const PIECE = 0.04   // of the bag. Real trash fills it over days
+const LOW = 0.2, LOW_AGAIN = 0.5, MOVE_NEEDS = 0.3, EXPIRES_S = 60, PIER = { x: 0, y: -380 }
+const STATES = { WAITING: 'Waiting for trash', RUNNING: 'Pumping', RESTING: 'Short break for animals', MOVING: 'Moving',
+  BAG_FULL: 'Stopped: bag full', LOW_BATTERY: 'Low battery' }
+const $ = (id) => document.getElementById(id)
+const between = (a, b) => a + Math.random() * (b - a)
+const percent = (part) => `${Math.round(part * 100)} %`
+let now = 10 * 3600
+const clock = () => new Date(now * 1000).toISOString().slice(11, 16)
+
+// ---- The box itself ----
+function newBox(name, x, y, bag, battery) {
+  return { name, x, y, bag, wh: battery * BATTERY_WH, state: 'WAITING', since: now, seenAt: now, pictures: 0, pictureAt: now, level: LEVEL_REST,
+    on: true, link: true, stored: [], reportAt: now, goal: null, order: null, pieces: [], bagged: [], nextTrash: now + between(20, 90),
+    app: { state: null, seenAt: null, bag: null, battery: null, x, y, goal: null } }
+}
+const inView = (box) => box.pieces.some((p) => !p.falling && Math.abs(p.x) < 235)
+function enter(box, state) { box.state = state; box.since = now; box.seenAt = now; box.pictures = 0; report(box) }
+
+function step(box, dt) {
+  if (!box.on) return
+  const running = box.state === 'RUNNING', moving = box.state === 'MOVING'
+  box.wh = Math.min(BATTERY_WH, box.wh + (SUN_W - BOARD_W - (running ? PUMP_W : 0) - (moving ? MOTORS_W : 0)) * dt / 3600)
+  const wanted = running ? LEVEL_EMPTY_BAG - (LEVEL_EMPTY_BAG - LEVEL_BLOCKED) * box.bag : LEVEL_REST
+  box.level += (wanted - box.level) * Math.min(1, dt / 12)
+  if (now >= box.nextTrash) { box.nextTrash = now + between(150, 450); addTrash(box) }
+  movePieces(box, dt, running)
+  if (now >= box.pictureAt) { box.pictureAt = now + PICTURE_S; box.pictures = inView(box) ? box.pictures + 1 : 0; if (box.pictures) box.seenAt = now }
+
+  if (moving) {
+    const dx = box.goal.x - box.x, dy = box.goal.y - box.y, left = Math.hypot(dx, dy), go = METRES_PER_S * dt
+    if (left <= go) { box.x = box.goal.x; box.y = box.goal.y; finish(box, 'arrived') }
+    else { box.x += dx / left * go; box.y += dy / left * go }
+  } else if (running) {
+    if (box.bag >= 1) enter(box, 'BAG_FULL')
+    else if (box.wh < LOW * BATTERY_WH) enter(box, 'LOW_BATTERY')
+    else if (now - box.since >= RUN_S) enter(box, 'RESTING')
+    else if (now - box.seenAt >= HOLD_S) enter(box, 'WAITING')
+  } else if (box.state === 'WAITING') {
+    if (box.wh < LOW * BATTERY_WH) enter(box, 'LOW_BATTERY')
+    else if (box.pictures >= 2) enter(box, 'RUNNING')
+  } else if (box.state === 'RESTING' && now - box.since >= REST_S) enter(box, 'WAITING')
+  else if (box.state === 'LOW_BATTERY' && box.wh >= LOW_AGAIN * BATTERY_WH) enter(box, 'WAITING')
+  if (now >= box.reportAt) report(box)
+}
+
+const KINDS = [{ w: 34, h: 14, c: '#d8423f' }, { w: 22, h: 22, c: '#f0c23a' }, { w: 28, h: 18, c: '#3f7fc4' }, { w: 38, h: 13, c: '#e9eef0' }]
+function addTrash(box) {
+  const side = Math.random() < 0.5 ? -1 : 1
+  box.pieces.push({ ...KINDS[Math.floor(Math.random() * KINDS.length)], x: side * 370, y: 0, stay: side * between(130, 215), turn: between(-15, 15), falling: false })
+}
+function movePieces(box, dt, running) {
+  for (const p of box.pieces) {
+    if (p.falling) p.y += dt * 4
+    else if (running) { p.x -= Math.sign(p.x) * dt * (1.6 + 130 / Math.max(60, Math.abs(p.x))); if (Math.abs(p.x) < 62) p.falling = true }
+    else if (Math.abs(p.x) > Math.abs(p.stay)) p.x -= Math.sign(p.x) * dt * 1.5
+  }
+  for (const p of box.pieces.filter((p) => p.y > 70)) {
+    box.pieces.splice(box.pieces.indexOf(p), 1)
+    const n = box.bagged.length
+    box.bagged.push({ ...p, x: [-34, 0, 34, -18, 18][n % 5] + between(-4, 4), y: 108 - Math.floor(n / 5) * 21 - (n % 5 > 2 ? 11 : 0) })
+    box.bag = Math.min(1, box.bag + PIECE)
+  }
+}
+
+// ---- Messages: the only way the app learns something ----
+function report(box, extra = {}) {
+  box.reportAt = now + MESSAGE_S
+  const steady = box.state === 'RUNNING' && now - box.since > 45
+  const message = { at: now, state: box.state, battery: box.wh / BATTERY_WH, x: box.x, y: box.y, level: steady ? box.level : null, full: box.state === 'BAG_FULL', goal: box.goal, ...extra }
+  if (box.link) receive(box, message)
+  else { box.stored.push(message); if (box.stored.length > STORED_MAX) box.stored.shift() }
+}
+function receive(box, m) {
+  const app = box.app, first = app.state === null
+  if (app.state !== m.state) say(`${box.name}: ${STATES[m.state].toLowerCase()}`)
+  Object.assign(app, { state: m.state, battery: m.battery, x: m.x, y: m.y, goal: m.goal, seenAt: now })
+  if (m.emptied) app.bag = 0
+  else if (m.full) app.bag = 1
+  else if (m.level !== null) app.bag = Math.round(Math.min(1, Math.max(0, (LEVEL_EMPTY_BAG - m.level) / (LEVEL_EMPTY_BAG - LEVEL_BLOCKED))) * 10) / 10
+  if (first) refreshChoices()
+}
+const online = (box) => box.app.seenAt !== null && now - box.app.seenAt < SILENT_S
+const lines = []
+function say(text) { lines.unshift(`${clock()}  ${text}`); lines.length = Math.min(lines.length, 5) }
+
+// ---- Orders: each has a number and an expiry time ----
+let orders = []
+function order(box, goal, what) {
+  if (goal && Math.hypot(goal.x, goal.y) > 425) return hint('That is on land. The server refuses it before sending anything.')
+  if (goal && box.app.state !== 'MOVING' && Math.hypot(goal.x - box.app.x, goal.y - box.app.y) < 5) return hint(`${box.name} is already there.`)
+  orders = orders.filter((o) => o.box !== box)
+  orders.push({ box, goal, what, arrives: now + 3, expires: now + EXPIRES_S })
+  say(`Order to ${box.name}: ${what}`)
+  if (goal) {
+    const metres = Math.hypot(goal.x - box.app.x, goal.y - box.app.y), seconds = metres / METRES_PER_S
+    hint(`${Math.round(metres)} m, about ${Math.max(1, Math.round(seconds / 60))} min and ${Math.max(1, Math.round(seconds * MOTORS_W / 3600 / BATTERY_WH * 100))} % of the battery.`)
+  } else hint('')
+}
+function deliver() {
+  for (const o of [...orders]) {
+    if (now >= o.expires) { orders.splice(orders.indexOf(o), 1); hint(''); say(`Order expired: ${o.box.name} never got it, and will not do it later`) }
+    else if (now >= o.arrives && o.box.link && o.box.on) { orders.splice(orders.indexOf(o), 1); obey(o) }
+  }
+}
+function obey({ box, goal }) {
+  if (!goal) { if (box.state === 'MOVING') finish(box, 'stopped'); return }
+  if (box.wh < MOVE_NEEDS * BATTERY_WH) { hint(''); return say(`${box.name} refused: battery under ${percent(MOVE_NEEDS)}`) }
+  if (box.state !== 'MOVING') box.before = box.state === 'BAG_FULL' ? 'BAG_FULL' : 'WAITING'
+  box.goal = goal; box.pieces = []; enter(box, 'MOVING')
+}
+function finish(box, how) {
+  box.goal = null; enter(box, box.before)
+  if (box.link) say(`${box.name} ${how}`)
+}
+
+// ---- Drawing helpers ----
+function draw(tag, attributes = {}, ...children) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag)
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value)
+  node.append(...children)
+  return node
+}
+function make(tag, text, name = '') { const node = document.createElement(tag); node.textContent = text; node.className = name; return node }
+
+// ---- The box picture: 1 mm is half a unit, the water surface is at y = 170 ----
+const TOP = 170, FLOOR = 430, MID = 380
+const levelY = (mm) => FLOOR - 5 - mm / 2
+const float = (x, r, y = TOP - 14) => draw('g', {}, draw('circle', { class: 'shell', cx: x, cy: y, r }), draw('rect', { class: 'rim', x: x - r, y: y + 6, width: 2 * r, height: 8, rx: 4 }))
+const panel = (x, tilt, w, y) => draw('g', {}, draw('rect', { class: 'shell', x: x - 20, y, width: 40, height: 18 }), draw('rect', { class: 'panel', x: x - w / 2, y: y - 9, width: w, height: 9, transform: `rotate(${tilt} ${x} ${y})` }))
+const motor = (x) => draw('g', { class: 'motor' }, draw('rect', { class: 'dark', x: x - 16, y: TOP + 44, width: 32, height: 14, rx: 7 }), draw('rect', { class: 'dark', x: x - 3, y: TOP + 30, width: 6, height: 16 }), draw('ellipse', { class: 'prop', cx: x + 20, cy: TOP + 51, rx: 3, ry: 15 }))
+const label = (x, y, text, anchor = 'start') => draw('text', { class: 'label', x, y, 'text-anchor': anchor }, text)
+const net = () => {
+  const g = draw('g', { class: 'net' }, draw('path', { d: `M${MID - 66} ${TOP + 14} L${MID - 58} ${TOP + 118} Q${MID} ${TOP + 148} ${MID + 58} ${TOP + 118} L${MID + 66} ${TOP + 14}` }))
+  for (let i = -2; i <= 2; i++) g.append(draw('line', { x1: MID + i * 24, y1: TOP + 14, x2: MID + i * 21, y2: TOP + 132 - Math.abs(i) * 5, opacity: 0.6 }))
+  for (let i = 1; i < 5; i++) g.append(draw('line', { x1: MID - 66 + i * 2, y1: TOP + 14 + i * 24, x2: MID + 66 - i * 2, y2: TOP + 14 + i * 24, opacity: 0.6 }))
+  return g
+}
+$('box').append(
+  draw('rect', { class: 'sea', x: 0, y: TOP, width: 760, height: 300 }),
+  draw('path', { class: 'cone', d: `M${MID} -58 L${MID - 235} ${TOP} L${MID + 235} ${TOP} Z` }),
+  draw('line', { x1: MID, y1: -48, x2: MID, y2: 90, class: 'arm' }), float(MID, 36, TOP - 28), panel(MID, 0, 110, 92),
+  draw('rect', { class: 'shell', x: MID - 17, y: -72, width: 34, height: 24, rx: 5 }), draw('circle', { class: 'dark', cx: MID, cy: -56, r: 6 }),
+  draw('path', { class: 'arm', d: `M170 ${TOP + 8} Q210 ${TOP + 70} ${MID - 88} ${TOP + 76}` }), draw('path', { class: 'arm', d: `M590 ${TOP + 8} Q550 ${TOP + 70} ${MID + 88} ${TOP + 76}` }),
+  float(170, 47), float(590, 47), panel(170, -7, 118, 98), panel(590, 7, 118, 98), motor(170), motor(590),
+  draw('path', { class: 'shell', d: `M${MID - 90} ${TOP + 30} V${FLOOR} H${MID + 90} V${TOP + 30} Z` }),
+  draw('rect', { class: 'hollow', x: MID - 82, y: TOP + 2, width: 164, height: FLOOR - TOP - 10 }),
+  draw('rect', { class: 'in', id: 'in', x: MID - 82, width: 164 }),
+  draw('g', { id: 'bagged' }), net(),
+  draw('rect', { class: 'rim', x: MID - 96, y: TOP + 3, width: 14, height: 44, rx: 4 }), draw('rect', { class: 'rim', x: MID + 82, y: TOP + 3, width: 14, height: 44, rx: 4 }),
+  draw('rect', { class: 'dark', x: MID - 30, y: FLOOR - 38, width: 60, height: 30, rx: 9 }), draw('rect', { class: 'rim', x: MID - 30, y: FLOOR - 26, width: 60, height: 6 }), draw('rect', { class: 'dark', x: MID + 20, y: FLOOR - 22, width: 100, height: 10, rx: 5 }),
+  draw('g', { id: 'flow' }), draw('path', { class: 'surface', id: 'surface' }), draw('g', { id: 'pieces' }),
+  draw('line', { class: 'level', id: 'level', x1: MID - 82, x2: MID - 116 }), draw('text', { id: 'level-text', x: MID - 122, 'text-anchor': 'end' }),
+  label(MID + 28, -56, 'Camera'), label(664, 100, 'Solar'), label(MID + 210, TOP + 86, 'Motor', 'middle'), label(MID + 104, TOP + 126, 'Net bag'), label(MID + 104, FLOOR - 40, 'Pump'))
+
+function shape(p, y, seen) {
+  const g = draw('g', { transform: `translate(${MID + p.x} ${y})` }, draw('rect', { x: -p.w / 2, y: -p.h / 2, width: p.w, height: p.h, rx: Math.min(p.w, p.h) / 2.4, fill: p.c, stroke: '#33454c', 'stroke-width': 1.5, transform: `rotate(${p.turn})` }))
+  if (seen) g.append(draw('rect', { class: 'seen', x: -26, y: -22, width: 52, height: 44 }))
+  return g
+}
+function drawBox(box, t) {
+  const wave = (x) => TOP + Math.sin(x / 46 + t * 1.6) * 3
+  $('surface').setAttribute('d', 'M' + Array.from({ length: 39 }, (_, i) => `${i * 20} ${wave(i * 20).toFixed(1)}`).filter((_, i) => i * 20 < MID - 92 || i * 20 > MID + 92).join(' L').replace(/L(480 )/, 'M$1'))
+  const y = levelY(box.level), running = box.on && box.state === 'RUNNING', moving = box.on && box.state === 'MOVING'
+  $('in').setAttribute('y', y); $('in').setAttribute('height', FLOOR - 8 - y)
+  $('level').setAttribute('y1', y); $('level').setAttribute('y2', y); $('level-text').setAttribute('y', y + 20); $('level-text').textContent = `${Math.round(box.level)} mm`
+  $('pieces').replaceChildren(...box.pieces.map((p) => shape(p, p.falling ? TOP + p.y : wave(MID + p.x) - 2, !p.falling && Math.abs(p.x) < 235)))
+  $('bagged').replaceChildren(...box.bagged.map((p) => shape(p, TOP + 18 + p.y)))
+  const flow = []
+  if (running) for (let i = 0; i < 3; i++) {
+    const s = (t * 0.9 + i / 3) % 1
+    for (const side of [-1, 1]) flow.push(draw('line', { class: 'flow', x1: MID + side * (160 - 60 * s), x2: MID + side * (146 - 60 * s), y1: TOP + 14, y2: TOP + 14, opacity: Math.sin(s * Math.PI) }))
+    flow.push(draw('line', { class: 'flow', x1: MID + 128 + s * 90, x2: MID + 144 + s * 90, y1: FLOOR - 17, y2: FLOOR - 17, opacity: 1 - s }))
+    flow.push(draw('line', { class: 'flow', x1: MID, x2: MID, y1: TOP + 150 + s * 50, y2: TOP + 164 + s * 50, opacity: Math.sin(s * Math.PI) }))
+  }
+  if (moving) for (const x of [170, 590]) for (let i = 0; i < 3; i++) { const s = (t * 1.4 + i / 3) % 1; flow.push(draw('line', { class: 'flow', x1: x + 32 + s * 46, x2: x + 44 + s * 46, y1: TOP + 51, y2: TOP + 51, opacity: 1 - s })) }
+  $('flow').replaceChildren(...flow)
+  document.querySelectorAll('.prop').forEach((prop) => prop.setAttribute('ry', moving ? 4 + 11 * Math.abs(Math.sin(t * 14)) : 15))
+}
+
+// ---- The app side: only uses box.app ----
+const outline = (size) => 'M' + Array.from({ length: 120 }, (_, i) => { const a = i / 120 * 2 * Math.PI, r = size * (447 + 14 * Math.sin(3 * a + 1) + 8 * Math.sin(5 * a)); return `${(r * Math.cos(a)).toFixed(1)},${(r * Math.sin(a)).toFixed(1)}` }).join('L') + 'Z'
+$('lake').append(draw('path', { class: 'shore', d: outline(1) }), draw('path', { class: 'deep', d: outline(0.62) }),
+  draw('rect', { class: 'pier', x: -14, y: 395, width: 28, height: 75 }), draw('text', { x: 58, y: 450 }, 'Pier'), draw('g', { id: 'marks' }))
+function look(box) {
+  if (!online(box)) return 'offline'
+  return { RUNNING: 'pumping', MOVING: 'moving', BAG_FULL: 'stopped', LOW_BATTERY: 'low' }[box.app.state] ?? 'idle'
+}
+function mark(box) {
+  const { x, y, goal, bag } = box.app, g = draw('g', { class: `mark ${look(box)} ${box === chosen ? 'chosen' : ''}`, transform: `translate(${x.toFixed(1)} ${(-y).toFixed(1)})` })
+  if (goal) g.append(draw('line', { class: 'path', x1: 0, y1: 0, x2: goal.x - x, y2: y - goal.y }), draw('circle', { class: 'goal', cx: goal.x - x, cy: y - goal.y, r: 14 }))
+  if (box === chosen) g.append(draw('circle', { class: 'ring', r: 38 }))
+  g.append(draw('circle', { class: 'body', r: 15 }))
+  if (bag > 0) g.append(draw('circle', { class: 'fill', r: 25, 'stroke-dasharray': `${bag * 157} 157`, transform: 'rotate(-90)' }))
+  g.append(draw('text', { y: -46 }, box.name), draw('circle', { class: 'hit', r: 40, 'data-name': box.name }))
+  return g
+}
+const bagText = (bag) => bag === null ? 'not known yet' : bag >= 1 ? 'full' : bag === 0 ? 'empty' : `about ${percent(bag)}`
+function ago(at) { const s = now - at; return s < 45 ? 'just now' : `${Math.max(1, Math.round(s / 60))} min ago` }
+function drawApp() {
+  const app = chosen.app, known = app.state !== null
+  $('marks').replaceChildren(...boxes.map(mark))
+  $('app-name').textContent = chosen.name
+  $('app-state').textContent = !known ? 'Waiting for its first message' : online(chosen) ? STATES[app.state] : `No connection. Last: ${STATES[app.state].toLowerCase()}`
+  $('app-bag').textContent = bagText(app.bag); $('app-battery').textContent = known ? percent(app.battery) : '-'; $('app-seen').textContent = known ? ago(app.seenAt) : 'none yet'
+  $('move').disabled = $('pier').disabled = !known; $('stop').disabled = app.state !== 'MOVING'
+  $('bars').replaceChildren(...boxes.filter((b) => b.app.state).sort((a, b) => (b.app.bag ?? -1) - (a.app.bag ?? -1)).map((b) => {
+    const li = make('li', ''), bar = make('div', '', 'bar'), fill = make('i', ''); fill.style.width = `${(b.app.bag ?? 0) * 100}%`; bar.append(fill)
+    li.append(make('span', b.name), bar, make('span', bagText(b.app.bag))); return li
+  }))
+  $('log').replaceChildren(...lines.map((line) => make('li', line)))
+  $('real-state').textContent = chosen.on ? STATES[chosen.state] : 'Switched off'; $('real-level').textContent = `${Math.round(chosen.level)} mm`
+  $('real-bag').textContent = percent(chosen.bag); $('real-battery').textContent = percent(chosen.wh / BATTERY_WH)
+  $('cut').textContent = chosen.link ? 'Cut the connection' : 'Connect it again'; $('cut').setAttribute('aria-pressed', String(!chosen.link))
+}
+
+// ---- Buttons ----
+const boxes = [newBox('Box 1', -150, 120, 0.42, 0.78), newBox('Box 2', 190, 210, 0.8, 0.64), newBox('Box 3', 230, -140, 0.2, 0.9), newBox('Box 4', -230, -130, 0.6, 0.26)]
+for (const box of boxes) { box.bagged = []; const n = Math.round(box.bag / PIECE); box.bag = 0; for (let i = 0; i < n; i++) { box.pieces.push({ ...KINDS[i % 4], x: 0, y: 99, turn: between(-25, 25), falling: true, stay: 0 }); movePieces(box, 0, false) } box.app.bag = Math.round(box.bag * 10) / 10 }
+let chosen = boxes[0], picking = null, paused = false
+const hint = (text) => { $('hint').textContent = text }
+function refreshChoices() { $('choice').replaceChildren(...boxes.map((b) => new Option(b.name, b.name, false, b === chosen))) }
+function choose(box) { chosen = box; refreshChoices() }
+function pick(kind, text) { picking = kind; hint(text); $('lake').classList.toggle('placing', kind !== null) }
+$('choice').onchange = (e) => choose(boxes.find((b) => b.name === e.target.value))
+$('throw').onclick = () => { if (chosen.state !== 'MOVING') { addTrash(chosen); chosen.pieces.at(-1).x *= 0.62 } }
+$('empty').onclick = () => { chosen.bag = 0; chosen.bagged = []; if (chosen.state === 'BAG_FULL') chosen.state = 'WAITING'; if (chosen.before) chosen.before = 'WAITING'; report(chosen, { emptied: true }); if (chosen.link) say(`${chosen.name}: bag emptied`) }
+$('cut').onclick = () => {
+  chosen.link = !chosen.link
+  if (!chosen.link) return hint('Watch both sides: the box keeps working, the app stops hearing from it.')
+  const kept = chosen.stored.splice(0); kept.forEach((m) => receive(chosen, m)); say(`${chosen.name} is back and sent ${kept.length} stored messages`); hint('')
+}
+$('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? 'Continue' : 'Pause' }
+$('move').onclick = () => pick('move', `Click on the lake: where should ${chosen.name} go?`)
+$('pier').onclick = () => { pick(null, ''); order(chosen, PIER, 'come to the pier') }
+$('stop').onclick = () => order(chosen, null, 'stop')
+$('add').onclick = () => pick('add', 'Click on the lake: where will the new box float?')
+$('lake').onclick = (e) => {
+  const at = new DOMPoint(e.clientX, e.clientY).matrixTransform($('lake').getScreenCTM().inverse()), spot = { x: Math.round(at.x), y: Math.round(-at.y) }
+  if (picking === 'move') { pick(null, ''); order(chosen, spot, 'move') }
+  else if (picking === 'add') { if (Math.hypot(spot.x, spot.y) > 425) return hint('That is on land. Click on the water.'); pick(null, ''); connect(spot) }
+  else { const hit = boxes.find((b) => b.name === e.target.dataset.name); if (hit) choose(hit) }
+}
+function connect(spot) {
+  const box = newBox(`Box ${boxes.length + 1}`, spot.x, spot.y, 0, 0.9); box.on = false; boxes.push(box); choose(box); $('add').disabled = true
+  const steps = [`1. ${box.name} is registered. The server gives it its own login.`, '2. Someone switches the box on. It logs in.', '3. Its first message arrives. It is on the map.']
+  const items = steps.map((text) => make('li', text)); $('steps').replaceChildren(...items); $('steps').hidden = false; items[0].className = 'done'
+  setTimeout(() => { items[1].className = 'done' }, 1800)
+  setTimeout(() => { items[2].className = 'done'; box.on = true; box.since = box.seenAt = box.pictureAt = now; box.nextTrash = now + 40; report(box) }, 3600)
+  setTimeout(() => { $('steps').hidden = true; $('add').disabled = false }, 8000)
+}
+
+// ---- Time ----
+function pass(seconds) { for (let left = seconds; left > 0; left -= 1) { const dt = Math.min(1, left); now += dt; for (const box of boxes) step(box, dt); deliver() } }
+let last = performance.now(), appAt = 0
+function frame(t) {
+  const dt = Math.min(0.1, (t - last) / 1000); last = t
+  if (!paused) pass(dt * SPEED)
+  drawBox(chosen, paused ? 0 : t / 1000)
+  if (t >= appAt) { appAt = t + 200; drawApp() }
+  requestAnimationFrame(frame)
+}
+refreshChoices(); boxes.forEach((box) => report(box)); requestAnimationFrame(frame)
+</script>
+</body>
+</html>
