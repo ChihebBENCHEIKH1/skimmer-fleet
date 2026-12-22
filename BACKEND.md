@@ -46,7 +46,7 @@ flowchart LR
 
 Time runs 60 times faster than real time, so a full day passes in 24 minutes.
 
-**Why not Rust or Go?** At 1,000 devices this server uses about a third of one processor core, so a faster language would change nothing a user can see. Kotlin fits the jobs this project is meant for. On the device, C fits the camera driver and Espressif's tools. Rust would be the better choice for a new part that reads untrusted data on the device.
+**Why not Rust or Go?** At 1,000 devices this server uses less than a third of one processor core, so a faster language would change nothing a user can see. Kotlin fits the jobs this project is meant for. On the device, C fits the camera driver and Espressif's tools. Rust would be the better choice for a new part that reads untrusted data on the device.
 
 ## What is real and what is replaced
 
@@ -77,6 +77,7 @@ Every 30 seconds, and at once when the pump state or the answer to an order chan
 |---|---|
 | Same message twice | The second one is skipped |
 | Old message arrives late | Goes into the history, but does not change the current state |
+| Two messages of one device close together | One worker handles them in the order they came |
 | Intake down | Messages wait in the queue |
 | Device loses its connection | It keeps its last 100 messages and sends them later |
 | Unreadable message, unknown device, or a time in the future | Put aside, so it does not block the others |
@@ -153,18 +154,18 @@ The server only accepts connections from the same computer. The password comes f
 
 | | 100 devices | 1,000 devices |
 |---|---|---|
-| Messages saved each second | 206 | 2,063 |
-| Most messages waiting | 4 | 52 |
-| Processor cores used | 0.25 | 0.31 |
-| Memory | 405 MB | 473 MB |
-| Slowest answer of `/api/numbers` | 16 ms | 19 ms |
+| Messages saved each second | 205 | 2,057 |
+| Most messages waiting | 6 | 58 |
+| Processor cores used | 0.15 | 0.17 |
+| Memory | 323 MB | 481 MB |
+| Slowest answer of `/api/numbers` | 18 ms | 21 ms |
 | Messages missing or refused | 0 | 0 |
 
 Then the intake was killed for 5 seconds, three times with 100 devices and twice with 1,000:
 
 | | 100 devices | 1,000 devices |
 |---|---|---|
-| Messages piled up | 1,040 to 1,054 | 10,333 to 10,452 |
+| Messages piled up | 1,022 to 1,055 | 10,307 to 10,342 |
 | Back to normal after the restart | under 0.1 s | under 0.1 s |
 | Messages missing | 0 | 0 |
 
@@ -173,8 +174,8 @@ Last, every device got an order to go to a random place, and the intake was kill
 | | 100 devices | 1,000 devices |
 |---|---|---|
 | Orders sent | 100 | 1,000 |
-| Arrived | 99 | 995 |
-| Came too late, because the device was offline | 1 | 5 |
+| Arrived | 99 | 1,000 |
+| Came too late, because the device was offline | 1 | 0 |
 | Orders without a result | 0 | 0 |
 
 Measured on 22 December 2026 on a laptop (Intel i7-13700H, limited to 28 W) with other programs running. Devices, server and measuring script shared it.
@@ -186,17 +187,22 @@ Measured on 22 December 2026 on a laptop (Intel i7-13700H, limited to 28 W) with
 ```bash
 make -C firmware test           # pump, motors and vision
 make -C simulator test          # three days of 60 devices
-cd backend && ./gradlew test    # 67 tests
+cd backend && ./gradlew test    # 68 tests
 ```
 
 The biggest one starts the real C program with 100 devices for 12 simulated hours and crashes the intake again and again. All of its more than 140,000 messages must be in the store exactly once.
 
 **A bug that only the running system showed:** a device that was offline first sends the messages it stored. The "no connection" alert was closed with the time of the oldest one, so it ended before it began. Each alert now has its own time, and a test covers it.
 
+**A bug that only GitHub's computers showed:** the same tests passed once and failed the next time. Two workers saved messages side by side, so a newer message could be saved before an older one, and the older one no longer opened its alert.
+No message was lost, so every count looked right. But with 100 devices and one short problem on each, a crash lost 27 of the 100 alerts on average, and 92 at worst. Now one worker does the job at the same speed, and a test makes the first message slow on purpose.
+
 ## Known limits
 
 - **Everything is in memory.** A restart starts from zero.
 - **Database down for long:** a message is tried 5 times within a few seconds and then put aside. A real system should stop reading and wait.
+- **A message that has to be tried again** can be handled after a newer one of the same device. It is in the history, but opens no alert.
+- **One worker saves everything.** To use more, the queue must give each device to only one of them. RabbitMQ can do this with a consistent hash exchange.
 - **No login for each device** until MQTT is used.
 - **Calm water only.** The simulated lake has no wind and no current, so nothing drifts and every trip takes the shortest way.
 - **Boxes ignore each other.** Several can lie on the same spot at the pier.

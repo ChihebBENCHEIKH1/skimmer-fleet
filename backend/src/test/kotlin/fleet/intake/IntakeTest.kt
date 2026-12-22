@@ -19,6 +19,9 @@ import fleet.toMessage
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
 import java.time.Duration
 import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit.MILLISECONDS
+import java.util.concurrent.TimeUnit.SECONDS
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -34,7 +37,7 @@ class IntakeTest {
     private val changed = ConcurrentLinkedQueue<String>()
     private var intake = intake(store)
 
-    private fun intake(store: FleetStore, workers: Int = 2) =
+    private fun intake(store: FleetStore, workers: Int = 1) =
         Intake(queue, store, clock, meters, workers) { changed += it }
 
     @AfterTest
@@ -119,7 +122,7 @@ class IntakeTest {
                 if (message.seq == 50L) crashing.crash()
                 return saved
             }
-        }, workers = 1)
+        })
         publish(*Array(100) { telemetry(it + 1L) })
         crashing.start()
         waitUntil("the crash") { crashing.listeningSince == null && store.counts().saved == 50L }
@@ -144,6 +147,29 @@ class IntakeTest {
         assertEquals(1, store.latestAlerts(100).size)
         assertEquals(2000, store.status("wc-0001").latest?.seq)
         assertEquals(2000, store.counts().saved)
+    }
+
+    @Test
+    fun `handles the messages of a device in the order they came, even when the first one is slow`() {
+        val firstStarted = CountDownLatch(1)
+        val secondSaved = CountDownLatch(1)
+        intake = Intake(queue, object : FleetStore by store {
+            override fun save(message: Telemetry, decide: (DeviceStatus) -> Changes): Boolean {
+                if (message.seq == 1L) {
+                    firstStarted.countDown()
+                    secondSaved.await(500, MILLISECONDS)   // time enough for a second worker to overtake
+                }
+                return store.save(message, decide).also { if (message.seq == 2L) secondSaved.countDown() }
+            }
+        }, clock, meters)
+        intake.start()
+        publish(telemetry(1, PumpState.JAMMED))
+        assertTrue(firstStarted.await(10, SECONDS))
+        publish(telemetry(2))
+        waitUntilEmpty()
+        val alert = store.latestAlerts(10).singleOrNull()
+        assertEquals(AlertKind.JAMMED, alert?.kind, "the short problem is on record")
+        assertEquals(telemetry(2).measuredAt, alert?.closedAt)
     }
 
     @Test
