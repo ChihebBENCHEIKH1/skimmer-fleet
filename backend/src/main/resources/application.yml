@@ -1,0 +1,18 @@
+server:
+  address: 127.0.0.1   # this computer only
+  port: 8080
+
+spring:
+  application.name: fleet-backend
+  threads.virtual.enabled: true
+  mvc.problemdetails.enabled: true
+
+management.endpoints.web.exposure.include: health,prometheus
+
+fleet:
+  devices: 100
+  speed: 60            # one real second is one simulated minute
+  simulator: ../simulator/fleet
+  operator-password: ${OPERATOR_PASSWORD:}   # empty: a new one is made and shown at every start
+  keep-history: 24h
+  crash-lasts: 5s
