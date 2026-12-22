@@ -67,7 +67,7 @@ A Kotlin server follows 100 simulated devices. Each one runs the same C code as 
 
 | Measured on one laptop | 100 devices | 1,000 devices |
 |---|---|---|
-| Messages saved each second | 206 | 2,063 |
+| Messages saved each second | 205 | 2,057 |
 | Messages lost when the intake is killed for 5 seconds | 0 | 0 |
 | Back to normal after the restart | under 0.1 s | under 0.1 s |
 | Orders to move that never got a result | 0 of 100 | 0 of 1,000 |
@@ -100,7 +100,7 @@ To see the fleet, start the server and open http://127.0.0.1:8080. It needs Java
 
 ```bash
 cd backend
-./gradlew test                            # 67 tests
+./gradlew test                            # 68 tests
 OPERATOR_PASSWORD=demo ./gradlew bootRun
 ```
 

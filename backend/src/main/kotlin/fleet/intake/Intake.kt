@@ -14,13 +14,17 @@ private const val BATCH = 100
 private val WAIT: Duration = Duration.ofMillis(200)
 private const val FIRST_PAUSE_MS = 100L
 
-/** Takes messages from the queue, saves them and updates the alerts. */
+/**
+ * Takes messages from the queue, saves them and updates the alerts.
+ * One worker keeps the messages of a device in order. With more, a newer message can be saved first, and the older one
+ * then no longer opens or closes an alert.
+ */
 class Intake(
     private val queue: MessageQueue,
     private val store: FleetStore,
     private val clock: Clock,
     meters: MeterRegistry,
-    private val workers: Int = 2,
+    private val workers: Int = 1,
     private val onChange: (deviceId: String) -> Unit = {},
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
