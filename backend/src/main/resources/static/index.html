@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Water cleaner fleet</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Water cleaner fleet</h1>
+      <p>Simulated boxes that run the real C code. One second here is one minute on the lake.</p>
+    </div>
+    <p class="clock"><strong id="clock">--:--</strong> <span id="connection">Connecting</span></p>
+  </header>
+
+  <dl class="numbers">
+    <div><dt>Online</dt><dd id="online">-</dd></div>
+    <div><dt>Open alerts</dt><dd id="alert-count">-</dd></div>
+    <div><dt>Messages saved</dt><dd id="saved">-</dd></div>
+    <div><dt>Waiting in the queue</dt><dd id="waiting">-</dd></div>
+    <div><dt>Missing</dt><dd id="missing">-</dd></div>
+  </dl>
+
+  <main>
+    <section class="lake" aria-labelledby="lake-title">
+      <div class="head">
+        <h2 id="lake-title">The lake</h2>
+        <button id="add">Add a box</button>
+      </div>
+      <p id="hint" role="status"></p>
+      <svg id="lake" viewBox="-500 -480 1000 970" role="img" aria-label="Plan of the lake with one mark for each box">
+        <path id="shore"></path>
+        <path id="deep"></path>
+        <rect id="pier" x="-15" y="392" width="30" height="86"></rect>
+        <text id="pier-name" x="26" y="468">Pier</text>
+        <g id="trips"></g>
+        <g id="devices"></g>
+      </svg>
+      <ul class="legend" id="legend"></ul>
+    </section>
+
+    <div class="side">
+    <section class="alerts" aria-labelledby="alerts-title">
+      <h2 id="alerts-title">Open alerts</h2>
+      <p id="no-alerts" class="quiet">Every box is fine.</p>
+      <ul id="alerts"></ul>
+    </section>
+
+    <section aria-labelledby="empty-title">
+      <h2 id="empty-title">Empty these next</h2>
+      <p id="none-known" class="quiet">No box has pumped long enough yet.</p>
+      <ul id="fullest"></ul>
+    </section>
+    </div>
+
+    <section class="device" aria-labelledby="device-title">
+      <div class="head">
+        <h2 id="device-title">Box</h2>
+        <label>Show <select id="device-choice"></select></label>
+      </div>
+      <svg id="box" viewBox="0 -90 760 550" role="img" aria-label="The box from the side, cut open, as in its last message"></svg>
+      <dl class="facts">
+        <div><dt>State</dt><dd id="fact-state">-</dd></div>
+        <div><dt>Bag</dt><dd id="fact-bag">-</dd></div>
+        <div><dt>Battery</dt><dd id="fact-battery">-</dd></div>
+        <div><dt>Water level</dt><dd id="fact-level">-</dd></div>
+        <div><dt>Pump current</dt><dd id="fact-current">-</dd></div>
+        <div><dt>Place</dt><dd id="fact-place">-</dd></div>
+        <div><dt>Last message</dt><dd id="fact-seen">-</dd></div>
+      </dl>
+      <div class="buttons orders">
+        <button id="move">Move it</button>
+        <button id="to-pier" class="plain">Bring it to the pier</button>
+        <button id="stop" class="plain">Stop</button>
+      </div>
+      <ul id="orders" class="orders-list" aria-label="Latest orders"></ul>
+      <h3>Battery voltage, last 24 hours</h3>
+      <div class="chart">
+        <svg id="chart" role="img" aria-label="Battery voltage over the last 24 hours"></svg>
+      </div>
+      <details>
+        <summary>Show as a table</summary>
+        <div class="table"><table>
+          <thead><tr><th>Time</th><th>Battery</th><th>State</th></tr></thead>
+          <tbody id="history"></tbody>
+        </table></div>
+      </details>
+    </section>
+
+    <section class="break" aria-labelledby="break-title">
+      <h2 id="break-title">Break it</h2>
+      <p>This kills the part that saves messages, in the middle of its work, for 5 seconds. The boxes keep sending. Messages wait in the queue, and afterwards none is missing or saved twice.</p>
+      <button id="crash">Crash the intake</button>
+      <p id="crash-state" role="status"></p>
+      <h3>Late orders</h3>
+      <p>This cuts the connection of <span id="cut-name">this box</span> for 10 minutes on the lake. Then press <strong>Move it</strong>: the order arrives too late, so the box stays where it is.</p>
+      <button id="cut" class="plain">Cut its connection</button>
+    </section>
+  </main>
+
+  <div id="tip" role="status" hidden></div>
+
+  <dialog id="login" aria-labelledby="login-title">
+    <form method="dialog">
+      <h2 id="login-title">Operator only</h2>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="off" required>
+      <p id="login-error" role="alert"></p>
+      <div class="buttons">
+        <button type="button" id="login-cancel" class="plain">Cancel</button>
+        <button type="submit">Continue</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

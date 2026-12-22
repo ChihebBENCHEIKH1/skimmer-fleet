@@ -1,0 +1,229 @@
+:root {
+  color-scheme: light dark;
+  --page: #eef3f4;
+  --card: #ffffff;
+  --ink: #14252d;
+  --soft: #54686f;
+  --line: #d5dfe2;
+  --water: #cfe3e8;
+  --deep: #bdd7de;
+  --shore: #8fb1ba;
+  --action: #0b5c73;
+  --on-action: #ffffff;
+  --pumping: #257de0;
+  --idle: #ffffff;
+  --idle-line: #4d727e;
+  --warning: #fbb315;
+  --critical: #dc3c3d;
+  --offline: #7a8b91;
+  --orange: #e4703a;
+  --shell: #f4f6f6;
+  --shell-line: #8a9ba1;
+  --inside: #a5cbd6;
+  --net: #1f8f78;
+  --panel: #2c4a78;
+  --dark: #26343a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0d1518;
+    --card: #142025;
+    --ink: #e6eff1;
+    --soft: #9bb0b7;
+    --line: #26373d;
+    --water: #17323b;
+    --deep: #1c3d48;
+    --shore: #3f6673;
+    --action: #7cc6da;
+    --on-action: #0d1518;
+    --pumping: #58a4f5;
+    --idle: #142025;
+    --idle-line: #a9c6cf;
+    --offline: #8b9ca2;
+    --shell: #c9d3d6;
+    --shell-line: #6f8288;
+    --inside: #2a5a69;
+    --net: #37b497;
+    --panel: #4b6ea6;
+    --dark: #0a1114;
+  }
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  background: var(--page);
+  color: var(--ink);
+  font: 16px/1.5 "Avenir Next", "Segoe UI", Ubuntu, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+h1 { font-size: 1.75rem; line-height: 1.2; text-wrap: balance; }
+h2 { font-size: 1.125rem; line-height: 1.3; }
+h3 { font-size: 1rem; font-weight: 600; margin-top: 20px; }
+ul { list-style: none; padding: 0; }
+dt { color: var(--soft); font-size: 0.875rem; }
+dd { font-weight: 600; }
+
+header { display: flex; flex-wrap: wrap; gap: 8px 32px; justify-content: space-between; align-items: end; }
+header p { color: var(--soft); max-width: 65ch; }
+.clock strong { color: var(--ink); font-size: 1.75rem; margin-right: 8px; }
+
+.numbers { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 20px 0; padding: 14px 0; border-block: 1px solid var(--line); }
+.numbers dd { font-size: 1.375rem; line-height: 1.3; }
+
+main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; }
+section { min-width: 0; padding: 20px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.break { align-self: start; }
+
+#lake { display: block; width: 100%; max-height: 620px; margin-top: 8px; }
+#shore { fill: var(--water); stroke: var(--shore); stroke-width: 3; }
+#deep { fill: var(--deep); }
+#lake.picking, #lake.picking .mark { cursor: crosshair; }
+#pier { fill: var(--dark); stroke: var(--card); stroke-width: 2; }
+#pier-name { fill: var(--ink); font-size: 22px; }
+#trips line { stroke: var(--action); stroke-width: 4; stroke-dasharray: 3 10; stroke-linecap: round; }
+#trips circle { fill: none; stroke: var(--action); stroke-width: 4; }
+#hint { min-height: 1.5em; margin-top: 8px; font-weight: 600; }
+.mark { cursor: pointer; }
+.mark .bag { fill: none; stroke: var(--orange); stroke-width: 6; }
+.mark .hit { fill: transparent; }
+.mark .body { fill: var(--idle); stroke: var(--idle-line); stroke-width: 3; }
+.mark text { fill: #ffffff; font-size: 20px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.pumping .body { fill: var(--pumping); stroke: var(--card); }
+.pumping .wave { fill: none; stroke: var(--pumping); stroke-width: 3; opacity: 0.55; }
+.moving .body { fill: var(--action); stroke: var(--card); }
+.low .body { fill: var(--warning); stroke: var(--card); }
+.low text { fill: #14252d; }
+.stopped .body { fill: var(--critical); stroke: var(--card); }
+.offline .body { fill: none; stroke: var(--offline); stroke-dasharray: 6 5; }
+.offline .bag { opacity: 0.4; }
+.mark:hover .body { stroke: var(--ink); }
+.chosen .ring { fill: none; stroke: var(--ink); stroke-width: 4; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 12px; color: var(--soft); font-size: 0.875rem; }
+.legend li { display: flex; align-items: center; gap: 4px; }
+.legend svg { width: 26px; height: 26px; }
+.legend .mark { cursor: default; }
+
+/* A long list scrolls inside its card. A shadow at an edge shows that there is more. */
+#alerts {
+  margin-top: 8px; overflow-y: auto; max-height: 370px;
+  background:
+    linear-gradient(var(--card), var(--card)) top / 100% 14px no-repeat local,
+    linear-gradient(var(--card), var(--card)) bottom / 100% 14px no-repeat local,
+    linear-gradient(var(--shore), transparent) top / 100% 10px no-repeat scroll,
+    linear-gradient(transparent, var(--shore)) bottom / 100% 10px no-repeat scroll;
+}
+#alerts li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+#alerts li > div { flex: 1; min-width: 0; }
+#alerts p { color: var(--soft); font-size: 0.875rem; }
+.quiet { color: var(--soft); margin-top: 8px; }
+.sign { flex: none; width: 26px; height: 26px; }
+.sign .mark { cursor: default; }
+
+button, select, input {
+  font: inherit; color: inherit; min-height: 40px; padding: 6px 14px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--card);
+}
+button { cursor: pointer; font-weight: 600; background: var(--action); color: var(--on-action); border-color: transparent; }
+button:disabled { opacity: 0.55; cursor: default; }
+button.plain { background: none; color: var(--ink); border-color: var(--line); }
+button.link { min-height: 0; padding: 0; background: none; border: 0; color: var(--ink); text-align: left; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--pumping); outline-offset: 2px; }
+
+.head { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 12px; }
+
+#box { display: block; width: 100%; margin-top: 12px; border-radius: 8px; background: var(--page); }
+#box .sea { fill: var(--water); }
+#box .surface { fill: none; stroke: var(--shore); stroke-width: 3; }
+#box .shell { fill: var(--shell); stroke: var(--shell-line); stroke-width: 2; }
+#box .hollow { fill: var(--page); }
+#box .inside { fill: var(--inside); transition: y 0.8s, height 0.8s; }
+#box .orange { fill: var(--orange); }
+#box .panel { fill: var(--panel); stroke: var(--shell); stroke-width: 2; }
+#box .arm { fill: none; stroke: var(--shell-line); stroke-width: 7; }
+#box .net { fill: none; stroke: var(--net); stroke-width: 2; }
+#box .dark { fill: var(--dark); }
+#box .view { fill: var(--warning); opacity: 0.14; }
+#box .piece { stroke: #33454c; stroke-width: 1.5; }
+#box .spotted { fill: none; stroke: var(--orange); stroke-width: 3; }
+#box .seen { display: none; }
+#box .propeller { fill: var(--shell-line); transform-box: fill-box; transform-origin: center; }
+#box .stream, #box .wake { fill: none; stroke: var(--pumping); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 12 24; display: none; }
+#box .rope { fill: none; stroke: var(--shell-line); stroke-width: 3; }
+#box .level { fill: none; stroke: var(--ink); stroke-width: 2; }
+#box text { fill: var(--ink); font-size: 16px; }
+#box .millimetres { paint-order: stroke; stroke: var(--water); stroke-width: 6px; }
+#box.sees-trash .seen, #box.is-pumping .stream, #box.is-moving .wake { display: inline; }
+#box.is-moving .rope { display: none; }
+#box.is-moving .anchor { transform: translateY(-188px); }
+#box.is-silent { opacity: 0.45; }
+
+.orders { justify-content: flex-start; flex-wrap: wrap; margin-top: 16px; }
+.orders-list { margin-top: 12px; font-size: 0.875rem; }
+.orders-list li { display: flex; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); }
+.orders-list span:first-child { color: var(--soft); }
+
+#fullest { margin-top: 8px; }
+#fullest li { display: grid; grid-template-columns: 4.5rem 1fr 5.5rem; gap: 12px; align-items: center; padding: 6px 0; }
+#fullest span { text-align: right; font-size: 0.875rem; }
+.bar { height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 5px; background: var(--orange); }
+
+.chart { margin-top: 8px; }
+#chart { display: block; width: 100%; height: 220px; touch-action: pan-y; }
+#chart text { fill: var(--soft); font-size: 13px; }
+#chart .grid { stroke: var(--line); }
+#chart .limit { stroke: var(--soft); stroke-dasharray: 4 4; }
+#chart .battery { fill: none; stroke: var(--pumping); stroke-width: 2; stroke-linejoin: round; }
+#chart .cross { stroke: var(--soft); }
+#chart .dot { fill: var(--pumping); stroke: var(--card); stroke-width: 2; }
+
+details { margin-top: 12px; }
+summary { cursor: pointer; color: var(--soft); }
+.table { max-height: 260px; overflow: auto; margin-top: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.875rem; }
+th, td { text-align: left; padding: 4px 12px 4px 0; border-top: 1px solid var(--line); }
+
+.side { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.break p { margin: 8px 0 14px; color: var(--soft); }
+.break h3 { margin-top: 8px; }
+#crash-state { min-height: 1.5em; margin: 12px 0 0; color: var(--ink); }
+
+#tip { position: fixed; z-index: 1; pointer-events: none; padding: 6px 10px; border-radius: 6px; background: var(--ink); color: var(--page); font-size: 0.875rem; }
+#tip strong { display: block; }
+
+dialog { margin: auto; width: min(340px, calc(100vw - 32px)); padding: 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); }
+dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+dialog label { display: block; margin-top: 12px; }
+dialog input { width: 100%; }
+#login-error { color: var(--critical); min-height: 1.5em; }
+.buttons { display: flex; justify-content: flex-end; gap: 8px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pumping .wave { animation: wave 2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  .mark { transition: transform 0.5s linear; }
+  #box .stream, #box .wake { animation: flow 0.9s linear infinite; }
+  #box.is-moving .propeller { animation: spin 0.16s linear infinite alternate; }
+  @keyframes flow { to { stroke-dashoffset: -36; } }
+  @keyframes spin { to { transform: scaleY(0.2); } }
+  @keyframes wave { from { transform: scale(0.7); opacity: 0.8; } to { transform: scale(1.35); opacity: 0; } }
+}
+
+@media (max-width: 860px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  section { padding: 16px; }
+  #alerts { max-height: 70vh; }
+}
+
+@media (max-width: 560px) {
+  #box .name { display: none; }
+  #box text { font-size: 28px; }
+  #pier-name { font-size: 40px; }
+}
