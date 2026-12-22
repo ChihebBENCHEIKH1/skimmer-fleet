@@ -1,0 +1,23 @@
+{
+  "training_pictures": 2400,
+  "threshold": 5.23,
+  "test": {
+    "pictures": 995,
+    "with_trash": 495,
+    "without_trash": 500,
+    "trash_pictures_caught": 0.644,
+    "false_alarms": 0.01,
+    "objects": 1128,
+    "objects_found": 0.502
+  },
+  "unseen": {
+    "pictures": 300,
+    "with_trash": 150,
+    "without_trash": 150,
+    "trash_pictures_caught": 0.793,
+    "false_alarms": 0.013,
+    "objects": 349,
+    "objects_found": 0.65
+  },
+  "numbers_in_model": 17589
+}
