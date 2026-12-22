@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 860" font-family="Helvetica, Arial, sans-serif">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1.5 L10,5 L0,8.5 z" fill="#1d2b36"/></marker>
+<marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b87ad"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2e8b57"/></marker>
+</defs>
+<style>
+text { fill: #1d2b36 } .note { font-size: 14px } .mm { font-size: 15px; font-weight: 600 } .light { font-size: 14px; fill: #fff }
+.wet { font-size: 15px; font-weight: 600; paint-order: stroke; stroke: #e4f1f6; stroke-width: 7px }
+.title { font-size: 22px; font-weight: 600 }
+.thin { stroke: #6d7c88; stroke-width: .8 } .size { stroke: #1d2b36; stroke-width: 1.1; marker-start: url(#a); marker-end: url(#a) }
+.cut { fill: #9fb0bb; stroke: #1d2b36; stroke-width: 1.3 } .rim { fill: #f08a4b; stroke: #1d2b36; stroke-width: 1.3 } .hole { fill: #fff; stroke: #1d2b36 }
+.dark { fill: #46525c; stroke: #1d2b36 } .part { fill: #f4f6f7; stroke: #1d2b36; stroke-width: 1.3 }
+.behind { fill: none; stroke: #6d7c88; stroke-width: 1.1; stroke-dasharray: 6 4 }
+.under { fill: none; stroke: #fff; stroke-width: 1.1; stroke-dasharray: 6 4 }
+.rope { stroke: #2e8b57; stroke-width: 2.2; marker-end: url(#r) }
+.net { fill: none; stroke: #2e8b57; stroke-width: 2.2; stroke-dasharray: 3 3 } .metal { fill: none; stroke: #7d8a94; stroke-width: 4 }
+.solar { fill: #1f3f8f; fill-opacity: .88; stroke: #1d2b36; stroke-width: 1.3 }
+.sight { stroke: #b3541e; stroke-width: 1.1; stroke-dasharray: 9 5 } .flow { stroke: #2b87ad; stroke-width: 3; marker-end: url(#f) }
+</style>
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="40" y="46" class="title">Side section</text><text x="810" y="46" class="title">Top view</text>
+<text x="40" y="838" class="note">Floating water cleaner, concept. Sizes in millimetres, read from model/build_cleaner.py. Rim shown with the pump on. Dashed: a front float and its motor, and the motors under the panels.</text>
+<polygon points="63.4,400.0 714.4,400.0 714.4,747.2 63.4,747.2" fill="#e4f1f6"/>
+<line x1="63.4" y1="400.0" x2="714.4" y2="400.0" stroke="#2b87ad" stroke-width="2"/>
+<polygon points="224.6,493.0 224.6,722.4 435.4,722.4 435.4,493.0 429.2,493.0 429.2,716.2 230.8,716.2 230.8,493.0" class="cut"/>
+<polygon points="283.5,716.2 376.5,716.2 376.5,680.2 367.2,670.9 292.8,670.9 283.5,680.2" class="dark"/>
+<polygon points="240.1,561.2 232.7,561.2 232.7,431.0 211.0,431.0 206.0,426.0 206.0,403.7 211.0,403.7 240.1,427.9" class="rim"/>
+<line x1="181.2" y1="369.0" x2="181.2" y2="506.6" class="metal"/>
+<polygon points="419.9,561.2 427.3,561.2 427.3,431.0 449.0,431.0 454.0,426.0 454.0,403.7 449.0,403.7 419.9,427.9" class="rim"/>
+<line x1="478.8" y1="369.0" x2="478.8" y2="506.6" class="metal"/>
+<line x1="181.2" y1="369.0" x2="478.8" y2="369.0" class="metal"/>
+<polygon points="244.4,462.0 248.8,517.8 255.6,555.0 283.5,582.9 330.0,587.2 376.5,582.9 404.4,555.0 411.2,517.8 415.6,462.0" class="net"/>
+<line x1="286.6" y1="695.7" x2="181.2" y2="695.7" stroke="#46525c" stroke-width="22"/>
+<polygon points="199.8,459.9 210.8,459.1 221.4,456.8 231.4,453.1 240.4,448.1 248.2,441.8 254.6,434.6 259.2,426.6 262.1,418.1 263.0,409.3 262.1,375.7 259.2,367.2 254.6,359.2 248.2,352.0 240.4,345.7 231.4,340.7 221.4,337.0 210.8,334.7 199.8,333.9 199.8,333.9 188.8,334.7 178.2,337.0 168.2,340.7 159.2,345.7 151.4,352.0 145.0,359.2 140.4,367.2 137.5,375.7 136.6,409.3 137.5,418.1 140.4,426.6 145.0,434.6 151.4,441.8 159.2,448.1 168.2,453.1 178.2,456.8 188.8,459.1 199.8,459.9" class="behind"/>
+<polygon points="159.5,339.9 240.1,339.9 240.1,313.8 159.5,313.8" class="behind"/>
+<line x1="193.6" y1="455.8" x2="193.6" y2="474.4" class="behind"/>
+<polygon points="178.7,526.5 208.5,526.5 208.5,474.4 178.7,474.4" class="behind"/>
+<line x1="441.6" y1="524.0" x2="478.8" y2="510.4" class="metal"/>
+<line x1="478.8" y1="510.4" x2="590.4" y2="437.2" class="metal"/>
+<line x1="590.4" y1="455.8" x2="590.4" y2="530.2" class="rope"/>
+<polygon points="590.4,459.9 601.4,459.1 612.0,456.8 622.0,453.1 631.0,448.1 638.8,441.8 645.2,434.6 649.8,426.6 652.7,418.1 653.6,409.3 652.7,375.7 649.8,367.2 645.2,359.2 638.8,352.0 631.0,345.7 622.0,340.7 612.0,337.0 601.4,334.7 590.4,333.9 590.4,333.9 579.4,334.7 568.8,337.0 558.8,340.7 549.8,345.7 542.0,352.0 535.6,359.2 531.0,367.2 528.1,375.7 527.2,409.3 528.1,418.1 531.0,426.6 535.6,434.6 542.0,441.8 549.8,448.1 558.8,453.1 568.8,456.8 579.4,459.1 590.4,459.9" class="part"/>
+<polygon points="562.5,339.9 618.3,339.9 618.3,313.8 562.5,313.8" class="part"/>
+<line x1="522.2" y1="292.5" x2="658.6" y2="311.5" stroke="#1f3f8f" stroke-width="7"/>
+<line x1="646.2" y1="393.8" x2="680.3" y2="300.8" class="metal"/>
+<line x1="680.3" y1="300.8" x2="671.0" y2="164.4" class="metal"/>
+<line x1="671.0" y1="164.4" x2="640.0" y2="99.3" class="metal"/>
+<circle cx="630.7" cy="108.6" r="13.6" class="dark"/>
+<line x1="624.5" y1="108.6" x2="161.5" y2="151.6" class="sight"/>
+<line x1="624.5" y1="108.6" x2="525.9" y2="400.0" class="sight"/>
+<line x1="144.0" y1="408.7" x2="201.0" y2="408.7" class="flow"/>
+<line x1="516.0" y1="408.7" x2="459.0" y2="408.7" class="flow"/>
+<line x1="330.0" y1="604.6" x2="330.0" y2="654.2" class="flow"/>
+<line x1="178.1" y1="695.7" x2="131.6" y2="695.7" class="flow"/>
+<line x1="224.6" y1="722.4" x2="224.6" y2="773.9" class="thin"/>
+<line x1="435.4" y1="722.4" x2="435.4" y2="773.9" class="thin"/>
+<line x1="224.6" y1="768.9" x2="435.4" y2="768.9" class="size"/>
+<text x="330.0" y="763.9" text-anchor="middle" class="mm" transform="rotate(0 330.0 763.9)">Ø 340</text>
+<line x1="224.6" y1="722.4" x2="77.0" y2="722.4" class="thin"/>
+<line x1="224.6" y1="400.0" x2="77.0" y2="400.0" class="thin"/>
+<line x1="82.0" y1="722.4" x2="82.0" y2="400.0" class="size"/>
+<text x="77.0" y="561.2" text-anchor="middle" class="mm" transform="rotate(-90 77.0 561.2)">520</text>
+<line x1="224.6" y1="722.4" x2="108.0" y2="722.4" class="thin"/>
+<line x1="224.6" y1="493.0" x2="108.0" y2="493.0" class="thin"/>
+<line x1="113.0" y1="722.4" x2="113.0" y2="493.0" class="size"/>
+<text x="108.0" y="607.7" text-anchor="middle" class="mm" transform="rotate(-90 108.0 607.7)">370</text>
+<line x1="330.0" y1="300.8" x2="330.0" y2="255.5" class="thin"/>
+<line x1="590.4" y1="300.8" x2="590.4" y2="255.5" class="thin"/>
+<line x1="330.0" y1="260.5" x2="590.4" y2="260.5" class="size"/>
+<text x="460.2" y="255.5" text-anchor="middle" class="mm" transform="rotate(0 460.2 255.5)">420</text>
+<line x1="527.2" y1="400.0" x2="527.2" y2="488.7" class="thin"/>
+<line x1="653.6" y1="400.0" x2="653.6" y2="488.7" class="thin"/>
+<line x1="527.2" y1="483.7" x2="653.6" y2="483.7" class="size"/>
+<text x="590.4" y="478.7" text-anchor="middle" class="wet" transform="rotate(0 590.4 478.7)">Ø 204</text>
+<line x1="624.5" y1="400.0" x2="710.1" y2="400.0" class="thin"/>
+<line x1="624.5" y1="108.6" x2="710.1" y2="108.6" class="thin"/>
+<line x1="705.1" y1="400.0" x2="705.1" y2="108.6" class="size"/>
+<text x="700.1" y="254.3" text-anchor="middle" class="mm" transform="rotate(-90 700.1 254.3)">470</text>
+<line x1="429.2" y1="440.3" x2="500.5" y2="570.5" class="thin"/>
+<circle cx="429.2" cy="440.3" r="2.2" fill="#1d2b36"/>
+<text x="505.5" y="573.6" text-anchor="start" class="note" transform="rotate(0 505.5 573.6)">Floating rim, lip 6 mm deep,</text>
+<text x="505.5" y="589.1" text-anchor="start" class="note" transform="rotate(0 505.5 589.1)">slides 100 mm on the bin</text>
+<line x1="392.0" y1="567.4" x2="500.5" y2="623.2" class="thin"/>
+<circle cx="392.0" cy="567.4" r="2.2" fill="#1d2b36"/>
+<text x="505.5" y="626.3" text-anchor="start" class="note" transform="rotate(0 505.5 626.3)">Catch bag</text>
+<line x1="367.2" y1="691.4" x2="500.5" y2="669.7" class="thin"/>
+<circle cx="367.2" cy="691.4" r="2.2" fill="#1d2b36"/>
+<text x="505.5" y="672.8" text-anchor="start" class="note" transform="rotate(0 505.5 672.8)">Pump, 12 V 30 W</text>
+<line x1="416.8" y1="716.2" x2="500.5" y2="706.9" class="thin"/>
+<circle cx="416.8" cy="716.2" r="2.2" fill="#1d2b36"/>
+<text x="505.5" y="710.0" text-anchor="start" class="note" transform="rotate(0 505.5 710.0)">Water level sensor on the floor</text>
+<text x="590.4" y="547.6" text-anchor="middle" class="note" transform="rotate(0 590.4 547.6)">Rope to the anchor</text>
+<line x1="187.4" y1="526.5" x2="165.7" y2="555.0" class="thin"/>
+<text x="159.5" y="568.6" text-anchor="middle" class="note" transform="rotate(0 159.5 568.6)">Two motors</text>
+<text x="153.3" y="679.0" text-anchor="middle" class="note" transform="rotate(0 153.3 679.0)">Outlet</text>
+<text x="69.6" y="392.6" text-anchor="start" class="note" transform="rotate(0 69.6 392.6)">Water</text>
+<text x="593.5" y="101.2" text-anchor="end" class="note" transform="rotate(0 593.5 101.2)">Camera</text>
+<text x="367.2" y="183.0" text-anchor="start" class="note" transform="rotate(0 367.2 183.0)">Camera view, 66°</text>
+<line x1="1130.0" y1="353.4" x2="1130.0" y2="204.6" class="metal"/>
+<circle cx="1130.0" cy="204.6" r="63.2" class="part"/>
+<polygon points="1235.4,136.4 1024.6,136.4 1024.6,272.8 1235.4,272.8" class="solar"/>
+<line x1="1033.4" y1="520.8" x2="904.5" y2="595.2" class="metal"/>
+<circle cx="904.5" cy="595.2" r="63.2" class="part"/>
+<polygon points="792.7,538.0 898.1,720.6 1016.2,652.4 910.8,469.8" class="solar"/>
+<line x1="1226.6" y1="520.8" x2="1355.5" y2="595.2" class="metal"/>
+<circle cx="1355.5" cy="595.2" r="63.2" class="part"/>
+<polygon points="1361.9,720.6 1467.3,538.0 1349.2,469.8 1243.8,652.4" class="solar"/>
+<circle cx="1130.0" cy="465.0" r="124.0" class="rim"/>
+<circle cx="1130.0" cy="465.0" r="89.9" class="hole"/>
+<circle cx="1130.0" cy="465.0" r="148.8" class="metal"/>
+<circle cx="1278.8" cy="465.0" r="4.3" class="dark"/>
+<circle cx="1258.9" cy="390.6" r="4.3" class="dark"/>
+<circle cx="1204.4" cy="336.1" r="4.3" class="dark"/>
+<circle cx="1130.0" cy="316.2" r="4.3" class="dark"/>
+<circle cx="1055.6" cy="336.1" r="4.3" class="dark"/>
+<circle cx="1001.1" cy="390.6" r="4.3" class="dark"/>
+<circle cx="981.2" cy="465.0" r="4.3" class="dark"/>
+<circle cx="1001.1" cy="539.4" r="4.3" class="dark"/>
+<circle cx="1055.6" cy="593.9" r="4.3" class="dark"/>
+<circle cx="1130.0" cy="613.8" r="4.3" class="dark"/>
+<circle cx="1204.4" cy="593.9" r="4.3" class="dark"/>
+<circle cx="1258.9" cy="539.4" r="4.3" class="dark"/>
+<circle cx="1130.0" cy="170.5" r="13.6" class="dark"/>
+<text x="1130.0" y="468.1" text-anchor="middle" class="note" transform="rotate(0 1130.0 468.1)">Bag</text>
+<text x="1130.0" y="226.3" text-anchor="middle" class="light" transform="rotate(0 1130.0 226.3)">Camera and electronics</text>
+<text x="893.7" y="570.4" text-anchor="middle" class="light" transform="rotate(0 893.7 570.4)">Battery A</text>
+<polygon points="867.7,616.3 919.8,616.3 919.8,586.5 867.7,586.5" class="under"/>
+<text x="893.7" y="606.4" text-anchor="middle" class="light" transform="rotate(0 893.7 606.4)">Motor</text>
+<text x="1366.3" y="570.4" text-anchor="middle" class="light" transform="rotate(0 1366.3 570.4)">Battery B</text>
+<polygon points="1340.2,616.3 1392.3,616.3 1392.3,586.5 1340.2,586.5" class="under"/>
+<text x="1366.3" y="606.4" text-anchor="middle" class="light" transform="rotate(0 1366.3 606.4)">Motor</text>
+<line x1="1024.6" y1="136.4" x2="1024.6" y2="109.7" class="thin"/>
+<line x1="1235.4" y1="136.4" x2="1235.4" y2="109.7" class="thin"/>
+<line x1="1024.6" y1="114.7" x2="1235.4" y2="114.7" class="size"/>
+<text x="1130.0" y="109.7" text-anchor="middle" class="mm" transform="rotate(0 1130.0 109.7)">340</text>
+<line x1="1235.4" y1="272.8" x2="1271.4" y2="272.8" class="thin"/>
+<line x1="1235.4" y1="136.4" x2="1271.4" y2="136.4" class="thin"/>
+<line x1="1266.4" y1="272.8" x2="1266.4" y2="136.4" class="size"/>
+<text x="1261.4" y="204.6" text-anchor="middle" class="mm" transform="rotate(-90 1261.4 204.6)">220</text>
+<line x1="792.7" y1="671.0" x2="792.7" y2="756.5" class="thin"/>
+<line x1="1467.3" y1="671.0" x2="1467.3" y2="756.5" class="thin"/>
+<line x1="792.7" y1="751.6" x2="1467.3" y2="751.6" class="size"/>
+<text x="1130.0" y="746.6" text-anchor="middle" class="mm" transform="rotate(0 1130.0 746.6)">1088</text>
+<line x1="981.2" y1="465.0" x2="981.2" y2="726.8" class="thin"/>
+<line x1="1278.8" y1="465.0" x2="1278.8" y2="726.8" class="thin"/>
+<line x1="981.2" y1="721.8" x2="1278.8" y2="721.8" class="size"/>
+<text x="1130.0" y="716.9" text-anchor="middle" class="mm" transform="rotate(0 1130.0 716.9)">Guard Ø 480</text>
+<line x1="1235.2" y1="359.8" x2="1297.4" y2="319.3" class="thin"/>
+<circle cx="1235.2" cy="359.8" r="2.2" fill="#1d2b36"/>
+<text x="1302.4" y="322.4" text-anchor="start" class="note" transform="rotate(0 1302.4 322.4)">117 mm between posts</text>
+<text x="975.0" y="319.3" text-anchor="end" class="note" transform="rotate(0 975.0 319.3)">Three equal floats, 120° apart</text>
+</svg>
