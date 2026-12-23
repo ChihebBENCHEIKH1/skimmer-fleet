@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skimmer in 3D</title>
+<meta name="description" content="A floating bin that collects trash from calm water. Turn it, and take it apart.">
+<meta property="og:title" content="Skimmer in 3D">
+<meta property="og:description" content="A floating bin that collects trash from calm water. Turn it, and take it apart.">
+<meta property="og:image" content="https://chihebbencheikh1.github.io/skimmer-fleet/share.jpg">
+<meta property="og:url" content="https://chihebbencheikh1.github.io/skimmer-fleet/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='11' fill='%23123a56' stroke='%23ff7a45' stroke-width='6'/></svg>">
+<script type="module">
+// The viewer only loads when the browser can draw in 3D. If not, the words and the still picture stay.
+if (document.createElement("canvas").getContext("webgl2")) document.head.append(Object.assign(document.createElement("script"), {
+  type: "module", crossOrigin: "anonymous",
+  src: "https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js",
+  integrity: "sha384-wjsPzEO+lXOf7d9csIDfAQpPt2OKuUU3m0K9qsdKIuzX4N8czSF6hdh23eAbZa3p",
+}));
+</script>
+<style>
+  :root { color-scheme: dark; --ink: #e8ecff; --soft: #b3bbe0; --night: #0d1026; --orange: #ff7a45 }
+  * { box-sizing: border-box }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100dvh; display: grid;
+    grid: "words view" auto "panel view" 1fr / minmax(300px, 400px) 1fr;
+    color: var(--ink); font: 16px/1.5 system-ui, sans-serif;
+    background: radial-gradient(ellipse at 60% 115%, #5a1f6e 0%, #241a4d 45%, var(--night) 100%);
+  }
+  header { grid-area: words; padding: 44px 0 0 44px }
+  .panel { grid-area: panel; padding: 28px 0 44px 44px }
+  h1 { font-size: 40px; line-height: 1.1; margin: 0 0 14px }
+  h2 { font-size: 18px; margin: 0 0 4px }
+  p { margin: 0 0 10px; max-width: 34em; color: var(--soft); text-wrap: pretty }
+  a { color: var(--ink) }
+
+  model-viewer {
+    grid-area: view; display: block; position: relative; width: 100%; height: 100%; min-height: 280px;
+    --poster-color: transparent; --progress-bar-color: var(--orange); --min-hotspot-opacity: 1;
+  }
+  [slot=poster] { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain }
+
+  .move { display: flex; align-items: center; gap: 14px; margin-bottom: 22px }
+  .move button {
+    flex: none; width: 9.5em; padding: 10px 0; border: 0; border-radius: 99px; cursor: pointer;
+    background: var(--orange); color: #1b0b04; font: inherit; font-size: 15px; font-weight: 600;
+  }
+  .move input { flex: 1; min-width: 0; height: 32px; margin: 0; accent-color: var(--orange); cursor: pointer }
+  #about { min-height: 9.5em }
+  body:not(.ready) .panel { visibility: hidden }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px }
+
+  /* A dot on each part. */
+  .part { position: relative; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer }
+  .part::before {
+    content: ""; position: absolute; inset: 10px; border-radius: 50%; background: #fff;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--orange) 75%, transparent), 0 1px 6px #0008; transition: background .2s;
+  }
+  .part[aria-pressed=true]::before { background: var(--orange); box-shadow: 0 0 0 3px #fff }
+  .part span {
+    position: absolute; left: 27px; top: 50%; transform: translateY(-50%); padding: 2px 10px; border-radius: 99px;
+    background: color-mix(in srgb, var(--night) 80%, transparent); color: var(--ink); font: 14px/1.5 system-ui, sans-serif;
+    white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .2s;
+  }
+  .part.left span { left: auto; right: 27px }
+  .part.inside { visibility: hidden }
+  .apart .part.inside { visibility: visible }
+
+  /* The names show when the parts are apart, or when a dot is pointed at. A small screen has no room for them. */
+  @media (min-width: 761px) and (min-height: 521px) {
+    .part:is(:hover, :focus-visible, [aria-pressed=true]):not(.quiet) span, .apart .part:not(.quiet) span { opacity: 1 }
+  }
+  @media (max-width: 760px), (max-height: 520px) {
+    header { padding: 18px 0 0 18px }
+    .panel { padding: 8px 0 18px 18px }
+    h1 { font-size: 26px; margin-bottom: 6px }
+    p { font-size: 15px; margin-bottom: 6px }
+    .move { margin-bottom: 12px }
+    #about { min-height: 7.6em }
+    model-viewer { min-height: 240px }
+  }
+  /* Taller than wide: the device goes between the words and the controls. */
+  @media (orientation: portrait) {
+    body { grid: "words" auto "view" 1fr "panel" auto / 1fr }
+    header { padding-right: 18px }
+    .panel { padding-top: 0; padding-right: 18px }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Skimmer</h1>
+  <p>A floating bin that collects trash from calm water. It runs on solar power, and a small camera starts the pump only when it sees trash.</p>
+  <p>This is a concept. No physical unit has been built. <a href="https://github.com/ChihebBENCHEIKH1/skimmer-fleet">Code and design on GitHub</a></p>
+</header>
+
+<model-viewer src="skimmer.glb" environment-image="light.hdr" camera-controls disable-pan auto-rotate touch-action="none" interaction-prompt="none"
+  camera-orbit="20deg 66deg 104%" max-camera-orbit="auto 150deg 130%" camera-target="0m 0.02m 0m" shadow-intensity="0"
+  alt="The Skimmer in 3D: a floating bin with three solar panels, a camera on a mast and a ring of posts">
+  <img slot="poster" src="poster.webp" alt="The Skimmer, a floating bin with three solar panels and a camera on a mast">
+</model-viewer>
+
+<section class="panel" aria-label="Controls">
+  <div class="move">
+    <button id="switch" type="button">Take it apart</button>
+    <input id="apart" type="range" min="0" max="1" step="0.005" value="0" aria-label="Distance between the parts">
+  </div>
+  <div id="about" aria-live="polite"></div>
+</section>
+
+<script type="module">
+// Name, where its dot sits while the parts are together (metres), how far the part moves up (APART in
+// model/build_cleaner.py and ANCHOR_DROP in model/export_web.py, 1 unit = 0.1 m), and what to say about it.
+// The guard's dot moves 8 cm less than the guard, because its top comes close to the edge of the picture.
+// The ones marked true only show when the parts are apart.
+const PARTS = [
+  ["Solar panels", [-0.462, 0.148, 0.24], 0.02, "Three panels of 34 × 22 cm charge the batteries. Together they make 40 W, and the design needs 36 W."],
+  ["Trash-spotting camera", [0.008, 0.498, -0.474], 0.02, "It looks at the water a few times a minute. When a small neural network sees trash in two pictures in a row, the pump starts."],
+  ["Wildlife guard", [-0.225, 0.055, 0.082], 0.68, "Steel posts, 117 mm apart. They keep larger animals out, and a bottle still fits through."],
+  ["Floating rim", [0.17, -0.02, 0.105], 0.54, "A foam ring that slides on the bin. It stays at the surface when the bin rises, so water keeps flowing in."],
+  ["Floats, battery, electronics", [0.454, 0.058, 0.231], 0.02, "The two front floats hold a battery each. The one under the camera holds the electronics."],
+  ["Catch bag", [0.137, -0.096, -0.029], 0.34, "A net that keeps the trash. The water leaves at the bottom.", true],
+  ["Bin", [-0.126, -0.369, 0.114], -0.02, "The pump pulls water down through it, and the trash comes with it.", true],
+  ["Pump", [-0.054, -0.463, 0.052], -0.19, "3,000 litres an hour. It runs only when there is trash, which cuts the energy for a day from 610 to 88 Wh.", true],
+  ["Two motors", [-0.423, -0.158, 0.235], 0.02, "One under each battery float. Both together push it forward, and one faster than the other turns it.", true],
+  ["Anchor on a winch", [0.04, -0.485, -0.425], -0.48, "It weighs 1 kg and holds the device in the wind without using energy. A small winch lifts it before a trip.", true],
+];
+
+await customElements.whenDefined("model-viewer");  // without the viewer, nothing below runs
+const viewer = document.querySelector("model-viewer");
+const slider = document.querySelector("#apart");
+const button = document.querySelector("#switch");
+const about = document.querySelector("#about");
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let chosen, frame;
+
+const dots = PARTS.map(([name, [x, y, z], lift, text, inside], i) => {
+  const dot = document.createElement("button");
+  dot.type = "button";
+  dot.slot = `hotspot-${i}`;
+  dot.className = inside ? "part inside" : "part";
+  dot.append(Object.assign(document.createElement("span"), { textContent: name }));
+  dot.dataset.position = `${x} ${y} ${z}`;
+  dot.onclick = () => choose(chosen === dot ? undefined : dot);
+  viewer.append(dot);
+  return Object.assign(dot, { about: [name, text], at: (apart) => {
+    const size = 1 - 0.12 * apart;  // APART_SIZE and APART_RISE in model/export_web.py
+    return `${x * size} ${(y + lift * apart) * size + 0.13 * apart} ${z * size}`;
+  } });
+});
+
+function choose(dot) {
+  chosen = dot;
+  for (const each of dots) each.setAttribute("aria-pressed", each === dot);
+  const [name, text] = dot ? dot.about : ["", "Drag to turn it. Scroll or pinch to zoom. Press a dot to read about a part."];
+  about.replaceChildren(...(name ? [Object.assign(document.createElement("h2"), { textContent: name })] : []),
+    Object.assign(document.createElement("p"), { textContent: text }));
+}
+
+function setApart(apart) {
+  slider.value = apart;
+  viewer.currentTime = apart * 0.999;  // at the very end the animation would start again
+  for (const dot of dots) viewer.updateHotspot({ name: dot.slot, position: dot.at(apart) });
+  viewer.classList.toggle("apart", apart > 0.5);
+  button.textContent = apart > 0.5 ? "Put it together" : "Take it apart";
+  if (apart <= 0.5 && chosen?.classList.contains("inside")) choose();
+}
+
+function glide(to) {
+  const from = Number(slider.value), start = performance.now(), length = calm.matches ? 1 : 1400;
+  const step = (now) => {
+    const t = Math.min(Math.max(now - start, 0) / length, 1);
+    setApart(from + (to - from) * t * t * (3 - 2 * t));
+    if (t < 1) frame = requestAnimationFrame(step);
+  };
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(step);
+}
+
+button.onclick = () => glide(slider.value > 0.5 ? 0 : 1);
+slider.oninput = () => { cancelAnimationFrame(frame); setApart(Number(slider.value)); };
+
+const box = (element, margin) => {
+  const { left, right, top, bottom } = element.getBoundingClientRect();
+  return { left: left - margin, right: right + margin, top: top - margin, bottom: bottom + margin };
+};
+const touch = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+const wanted = (dot) => dot.matches(":hover") ? 2 : dot.matches(":focus-visible, [aria-pressed=true]") ? 1 : 0;
+
+// A name goes on the outer side of its dot, where it does not cover the device, or on the other side if there is no
+// room. It hides where it would cover another name or dot, and the name that someone asked for goes first.
+function placeNames() {
+  for (const dot of dots) {
+    const x = viewer.queryHotspot(dot.slot)?.canvasPosition.x ?? 0, room = dot.lastChild.offsetWidth + 14;
+    dot.classList.toggle("left", x < viewer.clientWidth / 2 ? x > room : x + room > viewer.clientWidth);
+  }
+  const names = [];
+  for (const dot of [...dots].sort((a, b) => wanted(b) - wanted(a))) {
+    const name = box(dot.lastChild, 2);
+    const covers = names.some((other) => touch(name, other))
+      || !wanted(dot) && dots.some((other) => other !== dot && touch(name, box(other, -8)));  // 8: the empty border around a dot
+    dot.classList.toggle("quiet", covers);
+    if (!covers) names.push(name);
+  }
+}
+setInterval(placeNames, 150);  // the viewer does not tell when it turns by itself
+
+// It turns by itself until someone takes over.
+viewer.autoRotate = !calm.matches;
+for (const touch of ["pointerdown", "wheel", "keydown"]) addEventListener(touch, () => { viewer.autoRotate = false; }, { once: true, passive: true });
+
+viewer.addEventListener("load", () => {
+  viewer.play();
+  viewer.pause();
+  choose();
+  setApart(Number(slider.value));
+  document.body.classList.add("ready");
+});
+</script>
+</body>
+</html>
