@@ -22,6 +22,9 @@
 
 To see another version, change `MODE` near the top to `"cutaway"`, `"exploded"` or `"animation"` and run it again.
 
+The [3D page](https://chihebbencheikh1.github.io/skimmer-fleet/) shows the same model. After a change, run `blender -b -P model/export_web.py` to make its files again.
+If a part moved, also change the place of its dot in `docs/index.html`, and take new pictures of the page for `poster.webp` and `share.jpg`.
+
 **Exercise:** make the solar panels smaller: set `PANEL_WIDTH` to `2.0` and save. Then run `python3 design/budget.py`.
 It now says `FAIL solar covers a day`: the design no longer has enough power. Put it back to `3.4`.
 

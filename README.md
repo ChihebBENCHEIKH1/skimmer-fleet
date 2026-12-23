@@ -8,9 +8,9 @@ A floating bin that collects trash from calm water. It runs on solar power, and 
 
 This is a **concept**: 3D model, calculations, tested C code, a trained vision model and a server that watches and moves a fleet of simulated devices. No physical unit has been built.
 
-![Concept render](renders/hero.png)
+[![Concept render](renders/hero.png)](https://chihebbencheikh1.github.io/skimmer-fleet/)
 
-[Watch the animation](renders/animation.mp4)
+[Turn it in 3D and take it apart](https://chihebbencheikh1.github.io/skimmer-fleet/) · [Watch the animation](renders/animation.mp4)
 
 ## How it works
 
@@ -114,6 +114,7 @@ OPERATOR_PASSWORD=demo ./gradlew bootRun
 | `simulator/` | Many devices in one C program, running the firmware's code |
 | `backend/` | Kotlin server and web page for the fleet |
 | `design/` | Calculations and drawing |
+| `docs/` | The 3D page. Its model comes from `model/export_web.py` |
 
 ## Still to prove
 

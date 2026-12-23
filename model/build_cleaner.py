@@ -36,6 +36,9 @@ EYE_TARGET = (0, -1.2, 0)
 EYE_FIELD = 66        # degrees
 FRAMES = 120
 
+# How far the exploded view moves each group up or down
+APART = {"Guard": 7.6, "Rim": 5.4, "Bag": 3.4, "Floats": 0.2, "Bin": -0.2, "Pump": -1.9}
+
 
 def material(name, color, rough=0.45, metal=0.0, alpha=1.0, glow=0.0):
     mat = bpy.data.materials.new(name)
@@ -334,12 +337,8 @@ def add_light(name, kind, loc, power, size, target=(0, 0, 0)):
     aim(obj, target)
 
 
-def main(mode, output=None, samples=64, width=1280, trash=True):
-    for obj in list(bpy.data.objects):
-        bpy.data.objects.remove(obj)
-    scene = bpy.context.scene
-    cut, exploded = mode == "cutaway", mode == "exploded"
-    m = {
+def materials(cut=False):
+    return {
         "shell": material("Shell white", (0.8, 0.83, 0.82), 0.35),
         "accent": material("Safety orange", (0.95, 0.22, 0.03), 0.4),
         "metal": material("Metal", (0.55, 0.58, 0.6), 0.3, 1),
@@ -354,10 +353,15 @@ def main(mode, output=None, samples=64, width=1280, trash=True):
         "ball": material("Ball", (0.95, 0.75, 0.05), 0.5),
         "ink": material("Ink", (0.02, 0.05, 0.07), 0.9),
     }
-    lift = {}
-    if exploded:
-        lift = {"Guard": 7.6, "Rim": 5.4, "Bag": 3.4, "Floats": 0.2, "Bin": -0.2, "Pump": -1.9}
-    device = build_device(m, cut, lift)
+
+
+def main(mode, output=None, samples=64, width=1280, trash=True):
+    for obj in list(bpy.data.objects):
+        bpy.data.objects.remove(obj)
+    scene = bpy.context.scene
+    cut, exploded = mode == "cutaway", mode == "exploded"
+    m = materials(cut)
+    device = build_device(m, cut, APART if exploded else {})
 
     if not exploded:
         add_water(m, cut)
