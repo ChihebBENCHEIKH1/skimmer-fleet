@@ -26,7 +26,7 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
-val buildSimulator by tasks.registering(Exec::class) {
+val buildSimulator = tasks.register<Exec>("buildSimulator") {
     description = "Compiles the simulated devices."
     commandLine("make", "-C", "../simulator", "fleet")
 }

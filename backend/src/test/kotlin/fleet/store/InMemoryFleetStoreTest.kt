@@ -20,6 +20,7 @@ import fleet.telemetry
 import java.time.Duration
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -102,7 +103,7 @@ class InMemoryFleetStoreTest {
 
     @Test
     fun `a failing decision changes nothing, so the message can be tried again`() {
-        runCatching { store.save(telemetry(1)) { error("database problem") } }
+        assertFailsWith<IllegalStateException> { store.save(telemetry(1)) { error("database problem") } }
         assertEquals(0, store.counts().saved)
         assertEquals(DeviceStatus(), store.status("wc-0001"))
         assertTrue(save(telemetry(1)))
