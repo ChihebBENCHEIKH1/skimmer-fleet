@@ -1,0 +1,11 @@
+# Opens a pull request when something we use has a newer version. The scanners in security.yml are updated by hand.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /backend
+    schedule: {interval: weekly}
+    groups: {libraries: {patterns: ["*"]}}
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}
+    groups: {actions: {patterns: ["*"]}}

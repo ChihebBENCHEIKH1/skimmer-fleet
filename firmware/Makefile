@@ -15,7 +15,15 @@ test_move: test_move_control.c move_control.c move_control.h
 test_vision: test_vision.c vision.c vision.h vision_weights.h
 	$(CC) $(CFLAGS) $(CHECKS) -O2 -o $@ test_vision.c vision.c -lm
 
-clean:
-	rm -f test_pump test_move test_vision
+# Needs clang. FUZZ_SECONDS=600 looks longer.
+FUZZ_SECONDS ?= 60
+fuzz: fuzz_order
+	./fuzz_order -max_total_time=$(FUZZ_SECONDS) -max_len=80 -print_final_stats=1
 
-.PHONY: test clean
+fuzz_order: fuzz_order.c move_control.c move_control.h
+	clang $(CFLAGS) $(CHECKS),fuzzer -fno-sanitize-recover=all -g -O1 -o $@ fuzz_order.c move_control.c -lm
+
+clean:
+	rm -f test_pump test_move test_vision fuzz_order
+
+.PHONY: test fuzz clean

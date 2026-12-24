@@ -70,13 +70,15 @@ class ApiTest(
     private val http = HttpClient.newHttpClient()
     private val json = jacksonObjectMapper()
 
-    private class Answer(val status: Int, val type: String, val text: String)
+    private class Answer(val status: Int, val type: String, val text: String, val retryAfter: String?)
 
     private fun request(path: String) = HttpRequest.newBuilder(URI("http://127.0.0.1:$port$path"))
 
     private fun send(request: HttpRequest.Builder): Answer {
         val answer = http.send(request.build(), BodyHandlers.ofString())
-        return Answer(answer.statusCode(), answer.headers().firstValue("Content-Type").orElse(""), answer.body())
+        val headers = answer.headers()
+        val retryAfter = headers.firstValue("Retry-After").orElse(null)
+        return Answer(answer.statusCode(), headers.firstValue("Content-Type").orElse(""), answer.body(), retryAfter)
     }
 
     private fun get(path: String) = send(request(path))
@@ -300,6 +302,32 @@ class ApiTest(
             assertEquals(200, answer.status, path)
             assertTrue(answer.type.startsWith(type), "$path is ${answer.type}")
         }
+    }
+
+    @Test
+    fun `after 5 wrong passwords the operator has to wait, and looking still works`() {
+        repeat(5) { assertEquals(401, post("/api/demo/cut/wc-0001", "guess $it").status) }
+        val refused = post("/api/demo/cut/wc-0001", "test-password")
+        assertEquals(429, refused.status)
+        assertEquals("60", refused.retryAfter)
+        assertEquals(200, get("/api/devices").status)
+        assertEquals(401, post("/api/demo/cut/wc-0001").status, "no password is not a guess")
+    }
+
+    @Test
+    fun `an address that cannot be read is the visitor's mistake, not the server's`() {
+        for (path in listOf("/api/alerts?=", "/api/devices/wc-0001/history?=%27")) {
+            val refused = get(path)
+            assertEquals(400, refused.status, path)
+            assertEquals("application/problem+json", refused.type)
+        }
+    }
+
+    @Test
+    fun `the page may only load and send to its own server`() {
+        val answer = http.send(request("/").build(), BodyHandlers.discarding())
+        val rules = answer.headers().firstValue("Content-Security-Policy").get().split("; ").toSet()
+        assertEquals(setOf("default-src 'self'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"), rules)
     }
 
     @Test

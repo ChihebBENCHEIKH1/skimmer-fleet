@@ -1,0 +1,105 @@
+openapi: 3.0.3
+info:
+  title: Skimmer Fleet
+  version: "1"
+  description: >
+    Everyone may look. Changing something needs the operator's password.
+    ApiFileTest fails when this file and the server do not offer the same calls.
+servers:
+  - url: http://127.0.0.1:8080
+
+components:
+  securitySchemes:
+    operator: {type: http, scheme: basic}
+  parameters:
+    device:
+      {name: id, in: path, required: true, example: wc-0001, schema: {type: string}}
+  schemas:
+    Place:
+      type: object
+      description: Metres east and north of the middle of the lake. It must be on the water.
+      required: [xMetres, yMetres]
+      properties:
+        xMetres: {type: integer, example: 120}
+        yMetres: {type: integer, example: -300}
+    Order:
+      type: object
+      required: [kind]
+      properties:
+        kind: {type: string, enum: [GO, PIER, STOP], example: GO}
+        place: {$ref: "#/components/schemas/Place"}
+
+paths:
+  /api/devices:
+    get:
+      summary: All boxes with their newest state
+      responses: {"200": {description: The boxes}}
+    post:
+      summary: Adds a box
+      security: [operator: []]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Place"}}}}
+      responses:
+        "201": {description: The new box}
+        "400": {description: There is no water there}
+        "409": {description: 1,000 boxes are the most}
+  /api/devices/{id}:
+    parameters: [{$ref: "#/components/parameters/device"}]
+    get:
+      summary: One box
+      responses: {"200": {description: The box}, "404": {description: No such box}}
+  /api/devices/{id}/history:
+    parameters: [{$ref: "#/components/parameters/device"}]
+    get:
+      summary: Battery and pump state over time, at most 300 points
+      parameters:
+        - {name: from, in: query, example: "2020-01-01T00:00:00Z", schema: {type: string, format: date-time}}
+        - {name: to, in: query, example: "2040-01-01T00:00:00Z", schema: {type: string, format: date-time}}
+      responses: {"200": {description: The points}, "400": {description: Wrong period}, "404": {description: No such box}}
+  /api/devices/{id}/orders:
+    parameters: [{$ref: "#/components/parameters/device"}]
+    get:
+      summary: The newest 20 orders
+      responses: {"200": {description: The orders}, "404": {description: No such box}}
+    post:
+      summary: Sends a box to a place or to the pier, or stops it
+      security: [operator: []]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Order"}}}}
+      responses:
+        "201": {description: The order}
+        "400": {description: The order makes no sense}
+        "404": {description: No such box}
+  /api/alerts:
+    get:
+      summary: The newest 200 alerts, or only the open ones
+      parameters:
+        - {name: open, in: query, example: true, schema: {type: boolean}}
+      responses: {"200": {description: The alerts}}
+  /api/alerts/{id}/accept:
+    post:
+      summary: The operator says "I am on it"
+      security: [operator: []]
+      parameters:
+        - {name: id, in: path, required: true, example: 1, schema: {type: integer, format: int64}}
+      responses:
+        "200": {description: The alert}
+        "404": {description: No such alert}
+        "409": {description: Already closed}
+  /api/numbers:
+    get:
+      summary: Counts for the whole fleet
+      responses: {"200": {description: The numbers}}
+  /api/live:
+    get:
+      summary: Everything at first, then twice a second what changed. The answer never ends
+      responses: {"200": {description: Events, content: {text/event-stream: {}}}}
+  /api/demo/crash:
+    post:
+      summary: Kills the intake for 5 seconds
+      security: [operator: []]
+      responses: {"202": {description: Killed}}
+  /api/demo/cut/{id}:
+    parameters: [{$ref: "#/components/parameters/device"}]
+    post:
+      summary: Cuts the connection of a box for 10 minutes on the lake
+      security: [operator: []]
+      responses: {"202": {description: Cut}, "404": {description: No such box}}

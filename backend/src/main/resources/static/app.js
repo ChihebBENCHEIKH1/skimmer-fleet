@@ -419,9 +419,11 @@ async function asOperator(path, body = null, done = () => {}) {
   } catch {
     return   // The live connection already says that the server is away.
   }
-  if (answer.status === 401) {
+  if (answer.status === 401 || answer.status === 429) {
     password = null
-    return askPassword([path, body, done], 'Wrong password.')
+    const seconds = answer.headers.get('Retry-After')
+    return askPassword([path, body, done],
+      seconds ? `Too many wrong passwords. Try again in ${seconds} seconds.` : 'Wrong password.')
   }
   const text = await answer.text()
   if (answer.ok) done(text ? JSON.parse(text) : null)

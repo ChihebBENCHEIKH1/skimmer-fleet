@@ -22,9 +22,12 @@ Steps 1 and 2 are cheap and can change the design, so do them before buying the 
 | B. Fill level and moving: **done** | The page shows how full each bag is, sends a box to another place, and adds new boxes. The box itself decides whether it can go | A late or repeated order never moves a box, and every order has a result |
 | C. Drift alert | The server compares the place of an anchored box with the last one | A box that drifts more than 20 m opens an alert |
 | D. Real queue and database | RabbitMQ and PostgreSQL behind the two interfaces that exist now | The same tests pass, and killing the whole server loses no message |
-| E. Public demo | The simulated fleet on a small rented server | Anyone can open the page and crash the intake |
+| E. Public demo | The simulated fleet on a small rented server, with HTTPS | Anyone can open the page and crash the intake |
+| F. Security checks: **done** | Every change is scanned, and the running server is attacked, see [SECURITY.md](SECURITY.md) | Holes planted on purpose stop the merge |
+| G. Device test bench | The C code runs on an emulated ESP32-S3 and talks to the real queue. The emulator has no Wi-Fi and no sensors, so those stay simulated | A push that breaks the device code is stopped before anyone touches a board |
+| H. Safe updates | Signed new versions go to a few boxes first | An update that makes them worse stops by itself |
 
-These steps do not depend on the ones above. C, D and E are optional.
+These steps do not depend on the ones above. G needs D, and H needs G. The open ones are optional.
 Driving by hand could come after step 5. The motors must then stop after 2 seconds without a new command.
 
 ## Open questions

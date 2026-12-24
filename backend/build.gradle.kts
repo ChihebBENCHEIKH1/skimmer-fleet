@@ -42,3 +42,7 @@ tasks.test {
 }
 
 tasks.bootRun { dependsOn(buildSimulator) }
+
+// The exact version of every library, also of those that come along with others. The security scan reads this list.
+// After a change: ./gradlew dependencies --write-locks
+dependencyLocking { lockAllConfigurations() }
