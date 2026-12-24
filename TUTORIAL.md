@@ -22,6 +22,8 @@
 
 To see another version, change `MODE` near the top to `"cutaway"`, `"exploded"` or `"animation"` and run it again.
 
+The model with screw holes, seals and wall thicknesses is a different one. [cad/README.md](cad/README.md) shows how to open and change it.
+
 The [3D page](https://chihebbencheikh1.github.io/skimmer-fleet/) shows the same model. After a change, run `blender -b -P model/export_web.py` to make its files again.
 If a part moved, also change the place of its dot in `docs/index.html`, and take new pictures of the page for `poster.webp` and `share.jpg`.
 
@@ -52,11 +54,11 @@ It now says `FAIL solar covers a day`: the design no longer has enough power. Pu
 5. Right-click > **Shade Auto Smooth**.
 
 ### 2. Floating rim
-This ring slides inside the bin and stays at the water surface.
-1. Add a **Cylinder**: Vertices 96, Radius 1.55, Depth 2.1, Cap Fill Type **Nothing**. Move it to Z `-1.55`.
-2. Tab, press 2, then Alt + click the top edge to select the whole ring.
-3. Press E then Enter, then S `1.29` Enter, then G Z `0.44` Enter. You have a funnel, 6 mm under the water.
-4. Tab. Add **Solidify**, Thickness 0.12.
+A thin ring slides inside the bin. It hangs from three small floats, so its edge stays 10 mm under the water.
+1. Ring: add a **Cylinder**, Vertices 96, Radius 1.57, Depth 2.5, Cap Fill Type **Nothing**. Move it to Z `-1.35`. Add **Solidify**, Thickness 0.03.
+2. Float: press Shift + C, then add a **Plane** of Size 1. Press Tab, then R X `90` Enter, S X `0.46` Enter, S Z `0.35` Enter, G X `1.77` Enter and G Z `0.125` Enter. Press Tab again.
+3. Add a **Screw** modifier: Angle 60°, Steps 24 for both Viewport and Render. The plane becomes a curved float.
+4. Press R Z `60` Enter. Then press Shift + D, Enter, R Z `120` Enter, and repeat that once for the third float.
 
 ### 3. Bag
 1. Add a **Cylinder**: Vertices 40, Radius 1.35, Depth 2. Move it to Z `-2`. Delete its top face.

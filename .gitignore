@@ -1,6 +1,7 @@
 .venv/
 data/
 __pycache__/
+*.npz
 firmware/test_move
 firmware/test_pump
 firmware/test_vision

@@ -5,7 +5,7 @@ Every change is checked before it can be merged. The checks also run every Monda
 | Check | What it looks at | Tool |
 |---|---|---|
 | Code | Kotlin, C, JavaScript, Python and the pipeline itself | CodeQL |
-| Known holes in libraries | The exact version of all 141 libraries, in `backend/gradle.lockfile` | OSV-Scanner |
+| Known holes in libraries | The exact version of all 141 libraries of the server and the 50 of the engineering model | OSV-Scanner |
 | Leaked passwords | Every commit ever made, because deleting a password does not take it back | Gitleaks |
 | Random input | `order_read()`, the only code on the device that reads what somebody else sent | libFuzzer |
 | Attack | The running server, attacked as the logged-in operator | ZAP |

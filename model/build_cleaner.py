@@ -6,6 +6,7 @@ Command line: blender -b -P build_cleaner.py -- hero --render out.png
 Scale: 1 Blender unit = 10 cm. The water surface is at z = 0.
 """
 import math
+import os
 import sys
 
 import bpy
@@ -19,8 +20,11 @@ BIN_RADIUS = 1.7
 BIN_TOP = 1.5         # the bin starts 15 cm down, leaving the rim room to move
 BIN_DEPTH = 5.2
 WALL = 0.1
-RIM_DEPTH = 0.06      # pump on: the lip sits 6 mm under the surface
-RIM_FLOAT_BOTTOM = 0.5
+RIM_DEPTH = 0.1       # pump on: the lip sits 10 mm under the surface
+RIM_BOTTOM = 2.6
+RIM_FLOAT_BOTTOM = 0.05
+RIM_FLOAT_TOP = 0.3   # the rim needs floats that stand out of the water, or it has no height to settle at
+RIM_FLOAT_SPAN = 60   # degrees around the rim. Water and trash flow in between the three floats
 FLOAT_DISTANCE = 4.2
 FLOAT_RADIUS = 1.02
 PANEL_WIDTH = 3.4     # one solar panel per float
@@ -186,12 +190,19 @@ def build_device(m, cut, lift):
     lathe("Bin collar", [(r, -2.2), (r + 0.12, -2.15), (r + 0.12, -1.85), (r, -1.8)],
           m["accent"], sweep, start, parent=parts["Bin"])
 
-    # Floating rim: a foam ring on a sleeve that slides inside the bin. It stays at
-    # the surface while the bin rises and sinks with the water level inside it.
-    top, foam = -RIM_DEPTH, -RIM_FLOAT_BOTTOM
-    lathe("Floating rim", [(r - 0.25, -2.6), (r - 0.13, -2.6), (r - 0.13, foam), (r + 0.22, foam), (r + 0.3, foam + 0.08),
-                           (r + 0.3, top), (r + 0.22, top), (r - 0.25, -0.45)],
+    # Floating rim: a thin ring that slides inside the bin and hangs from three floats. It stays
+    # at the surface while the bin rises and sinks with the water level inside it.
+    outside, inside = r - 0.13, r - 0.16
+    lathe("Floating rim", [(inside, -RIM_BOTTOM), (outside, -RIM_BOTTOM), (outside, -RIM_DEPTH), (inside, -RIM_DEPTH)],
           m["accent"], sweep, start, parent=parts["Rim"])
+    low, high = -RIM_FLOAT_BOTTOM, RIM_FLOAT_TOP
+    for a in (90, 210, 330):
+        for turn in (0, 360):  # only the part of each float that the cutaway shows
+            first, last = max(a + turn - RIM_FLOAT_SPAN / 2, start), min(a + turn + RIM_FLOAT_SPAN / 2, start + sweep)
+            if first < last:
+                lathe("Rim float", [(inside, low - 0.02), (outside, low - 0.02), (outside, low), (r + 0.24, low), (r + 0.3, low + 0.06),
+                                    (r + 0.3, high - 0.06), (r + 0.24, high), (inside, high)],
+                      m["accent"], last - first, first, 24, parts["Rim"])
 
     # Wildlife guard: posts wide enough apart for a bottle, fixed to the arms.
     ring = [polar(GUARD_RADIUS, i * 5) for i in range(72)]
@@ -304,10 +315,10 @@ def add_trash(m, mode):
 
 
 def add_water(m, cut):
-    lip = BIN_RADIUS + 0.24
+    lip = BIN_RADIUS - 0.13
     sweep, start = (230, 335) if cut else (360, 0)
     outer = 7 if cut else 60
-    lathe("Water", [(lip, -RIM_DEPTH), (lip + 0.5, 0), (outer, 0), (outer, -0.02), (lip + 0.5, -0.02), (lip, -RIM_DEPTH - 0.02)],
+    lathe("Water", [(lip, 0.03 - RIM_DEPTH), (lip + 0.4, 0), (outer, 0), (outer, -0.02), (lip + 0.4, -0.02), (lip, 0.01 - RIM_DEPTH)],
           m["water"], sweep, start)
     if cut:  # blue backdrop so the waterline is easy to read
         box("Underwater backdrop", (60, 0.1, 20), (0, 7.2, -10.05), m["deep"])
@@ -391,7 +402,7 @@ def main(mode, output=None, samples=64, width=1280, trash=True):
 
     if exploded:
         # (text, label height, point on the part)
-        for text, z, point in [("Wildlife guard", 7.6, (1.9, 1.45, 7.2)), ("Floating rim", 5.2, (1.58, 1.22, 5.1)),
+        for text, z, point in [("Wildlife guard", 7.6, (1.9, 1.45, 7.2)), ("Floating rim", 5.2, (1.24, 0.96, 4.6)),
                                ("Trash-spotting camera", 3.9, (0.4, 4.9, 4.9)), ("Catch bag", 2.5, (1.1, 0.85, 1.9)),
                                ("Solar panels", 1.2, (1.7, 4.0, 1.8)), ("Floats, battery, electronics", -0.1, (4.2, -1.3, -0.1)),
                                ("Two motors", -1.4, (3.9, -2.2, -1.42)), ("Anchor on a winch", -2.6, (0.45, 4.2, -4.8)),
@@ -423,4 +434,5 @@ if __name__ == "__main__":
     size = int(args[args.index("--width") + 1]) if "--width" in args else 1280
     main(args[0] if args else MODE, out, int(args[args.index("--samples") + 1]) if "--samples" in args else 64, size)
     if "--save" in args:
-        bpy.ops.wm.save_as_mainfile(filepath=args[args.index("--save") + 1])
+        # Only the scene. A normal save adds editor settings, with the path of your home folder.
+        bpy.data.libraries.write(os.path.abspath(args[args.index("--save") + 1]), {bpy.context.scene}, path_remap="NONE", compress=True)

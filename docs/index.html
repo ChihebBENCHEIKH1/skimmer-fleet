@@ -115,14 +115,14 @@ if (document.createElement("canvas").getContext("webgl2")) document.head.append(
 // The guard's dot moves 8 cm less than the guard, because its top comes close to the edge of the picture.
 // The ones marked true only show when the parts are apart.
 const PARTS = [
-  ["Solar panels", [-0.462, 0.148, 0.24], 0.02, "Three panels of 34 × 22 cm charge the batteries. Together they make 40 W, and the design needs 36 W."],
+  ["Solar panels", [-0.462, 0.148, 0.24], 0.02, "Three panels of 34 × 22 cm charge the batteries. Together they make 40 W, and the design needs 38 W."],
   ["Trash-spotting camera", [0.008, 0.498, -0.474], 0.02, "It looks at the water a few times a minute. When a small neural network sees trash in two pictures in a row, the pump starts."],
-  ["Wildlife guard", [-0.225, 0.055, 0.082], 0.68, "Steel posts, 117 mm apart. They keep larger animals out, and a bottle still fits through."],
-  ["Floating rim", [0.17, -0.02, 0.105], 0.54, "A foam ring that slides on the bin. It stays at the surface when the bin rises, so water keeps flowing in."],
+  ["Wildlife guard", [-0.225, 0.055, 0.082], 0.68, "Metal posts, 117 mm apart. They keep larger animals out, and a bottle still fits through."],
+  ["Floating rim", [0.114, 0.03, 0.136], 0.54, "A thin ring on three small floats. It slides in the bin and stays at the surface when the bin rises, so water keeps flowing in."],
   ["Floats, battery, electronics", [0.454, 0.058, 0.231], 0.02, "The two front floats hold a battery each. The one under the camera holds the electronics."],
   ["Catch bag", [0.137, -0.096, -0.029], 0.34, "A net that keeps the trash. The water leaves at the bottom.", true],
   ["Bin", [-0.126, -0.369, 0.114], -0.02, "The pump pulls water down through it, and the trash comes with it.", true],
-  ["Pump", [-0.054, -0.463, 0.052], -0.19, "3,000 litres an hour. It runs only when there is trash, which cuts the energy for a day from 610 to 88 Wh.", true],
+  ["Pump", [-0.054, -0.463, 0.052], -0.19, "3,000 litres an hour. It runs only when there is trash, which cuts the energy for a day from 610 to 92 Wh.", true],
   ["Two motors", [-0.423, -0.158, 0.235], 0.02, "One under each battery float. Both together push it forward, and one faster than the other turns it.", true],
   ["Anchor on a winch", [0.04, -0.485, -0.425], -0.48, "It weighs 1 kg and holds the device in the wind without using energy. A small winch lifts it before a trip.", true],
 ];

@@ -12,7 +12,8 @@ SCALE = 62  # pixels per unit (10 cm)
 R, WALL, TOP, DEPTH = S["BIN_RADIUS"], S["WALL"], S["BIN_TOP"], S["BIN_DEPTH"]
 FD, FR, GR = S["FLOAT_DISTANCE"], S["FLOAT_RADIUS"], S["GUARD_RADIUS"]
 PW, PL = S["PANEL_WIDTH"], S["PANEL_LENGTH"]
-RIM, FOAM = S["RIM_DEPTH"], S["RIM_FLOAT_BOTTOM"]
+LIP, RIM_BOTTOM = S["RIM_DEPTH"], S["RIM_BOTTOM"]
+FLOAT_LOW, FLOAT_HIGH, FLOAT_SPAN = S["RIM_FLOAT_BOTTOM"], S["RIM_FLOAT_TOP"], S["RIM_FLOAT_SPAN"]
 MD, MZ, RING = S["MOTOR_DISTANCE"], -S["MOTOR_DEPTH"], S["MOTOR_RING"]
 RING_HALF = .24  # half the length of the ring around a propeller
 EYE_Y, EYE_Z = S["EYE"][1], S["EYE"][2]
@@ -74,8 +75,12 @@ def side(v):
     floor = -DEPTH + WALL
     v.shape([(-.75, floor), (.75, floor), (.75, floor + .58), (.6, floor + .73), (-.6, floor + .73), (-.75, floor + .58)], 'class="dark"')
     for sign in (-1, 1):
-        v.shape([(sign * x, y) for x, y in ((R - .25, -2.6), (R - .13, -2.6), (R - .13, -FOAM), (R + .22, -FOAM), (R + .3, -FOAM + .08), (R + .3, -RIM), (R + .22, -RIM), (R - .25, -.45))], 'class="rim"')
+        v.shape([(sign * x, y) for x, y in ((R - .16, -RIM_BOTTOM), (R - .13, -RIM_BOTTOM), (R - .13, -LIP), (R - .16, -LIP))], 'class="rim"')
         v.line((sign * GR, .5), (sign * GR, -1.72), 'class="metal"')
+    # The cut meets one rim float, on the camera side. The other two are in front of it.
+    v.shape([(x, y) for x in (R - .13, R + .3) for y in ((-FLOAT_LOW, FLOAT_HIGH) if x < R else (FLOAT_HIGH, -FLOAT_LOW))], 'class="rim"')
+    v.shape([(R - .16, -LIP), (R - .13, -LIP), (R - .13, FLOAT_HIGH), (R - .16, FLOAT_HIGH)], 'class="rim"')
+    v.shape([(-R * .87, -FLOAT_LOW), (-R * .3, -FLOAT_LOW), (-R * .3, FLOAT_HIGH), (-R * .87, FLOAT_HIGH)], 'class="behind"')
     v.line((-GR, .5), (GR, .5), 'class="metal"')
     v.shape([(-1.38, -1), (-1.31, -1.9), (-1.2, -2.5), (-.75, -2.95), (0, -3.02), (.75, -2.95), (1.2, -2.5), (1.31, -1.9), (1.38, -1)], 'class="net"')
     v.line((-.7, -DEPTH + .43), (-2.4, -DEPTH + .43), 'stroke="#46525c" stroke-width="22"')
@@ -118,8 +123,8 @@ def side(v):
     v.across(0, FD, 2.25, 1.6)
     v.across(FD - FR, FD + FR, -1.35, 0, "Ø ", "wet")
     v.upright(0, EYE_Z, 6.05, EYE_Y)
-    v.pointer((R - .1, -FOAM - .15), (2.75, -2.75), f"Floating rim, lip {RIM * 100:.0f} mm deep,")
-    v.text((2.83, -3.05), f"slides {(TOP - FOAM) * 100:.0f} mm on the bin", "start")
+    v.pointer((R - .145, -.8), (2.75, -2.75), f"Floating rim, lip {LIP * 100:.0f} mm deep,")
+    v.text((2.83, -3.05), f"slides {(TOP - FLOAT_LOW) * 100:.0f} mm in the bin", "start")
     v.pointer((1.0, -2.7), (2.75, -3.6), "Catch bag")
     v.pointer((.6, -DEPTH + .5), (2.75, -4.35), "Pump, 12 V 30 W")
     v.pointer((R - .3, -DEPTH + .1), (2.75, -4.95), "Water level sensor on the floor")
@@ -140,14 +145,17 @@ def top(v):
         # along = outwards from the centre, wide = sideways
         corner = lambda along, wide: (c * (FD + along) - s * wide, s * (FD + along) + c * wide)
         v.shape([corner(PL / 2, -PW / 2), corner(PL / 2, PW / 2), corner(-PL / 2, PW / 2), corner(-PL / 2, -PW / 2)], 'class="solar"')
-    for radius, style in ((R + .3, "rim"), (R - .25, "hole")):
-        v.circle((0, 0), radius, f'class="{style}"')
+    v.circle((0, 0), R - .13, 'class="hole"')
+    for a in ANGLES:
+        arc = [radians(a - FLOAT_SPAN / 2 + FLOAT_SPAN * i / 20) for i in range(21)]
+        v.shape([(radius * cos(b), radius * sin(b)) for radius, way in ((R - .13, 1), (R + .3, -1)) for b in arc[::way]], 'class="rim"')
     v.circle((0, 0), GR, 'class="metal"')
     for i in range(S["GUARD_POSTS"]):
         a = radians(i * 360 / S["GUARD_POSTS"])
         v.circle((GR * cos(a), GR * sin(a)), .07, 'class="dark"')
     v.circle((0, EYE_Y), .22, 'class="dark"')
     v.text((0, -.05), "Bag")
+    v.pointer(((R + .1) * cos(radians(195)), (R + .1) * sin(radians(195))), (-2.75, 1.0), "Rim float", "end")
     v.text((0, FD - .35), "Camera and electronics", style="light")
     for a, name in ((210, "Battery A"), (330, "Battery B")):
         x, y = MD * cos(radians(a)), MD * sin(radians(a))
