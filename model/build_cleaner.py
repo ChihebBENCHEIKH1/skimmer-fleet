@@ -273,43 +273,50 @@ def ball(m, i):
     return lathe(f"Ball {i}", pts, m["ball"], segments=32)
 
 
-def trash_path(t, angle, reach, slot):
-    """t from 0 to 1: drift in, pass between guard posts, drop into the bag."""
+AFLOAT = 0.24  # empty bottles and cans are light: most of them stays above the water
+TIP = 1.2      # from here on, a piece tips over the lip of the rim
+
+
+def trash_path(t, angle, swirl, reach, slot):
+    """t from 0 to 1: drift in, pass between guard posts and rim floats, tip over the lip into the bag.
+
+    Returns the place and how far the front points down, in degrees.
+    """
     if t < 0.75:
-        r = reach + (1.45 - reach) * (t / 0.75) ** 1.3
-        return Vector(polar(r, angle + 16 * max(r - GUARD_RADIUS - 0.6, 0), 0.05))
+        r = reach + (TIP - reach) * (t / 0.75) ** 1.3
+        return Vector(polar(r, angle + swirl * max(r - GUARD_RADIUS - 0.6, 0), AFLOAT)), 0
     k = (t - 0.75) / 0.25
     end = Vector(slot)
-    begin = Vector(polar(1.45, angle, 0.05))
-    pos = begin.lerp(end, k)
-    pos.z = 0.05 + (end.z - 0.05) * k * k
-    return pos
+    pos = Vector(polar(TIP, angle, AFLOAT)).lerp(end, k)
+    pos.z = AFLOAT + (end.z - AFLOAT) * k * k
+    return pos, 60 * math.sin(math.pi * k)
 
 
 def add_trash(m, mode):
     animated = mode == "animation"
-    # (maker, gap between posts in degrees, start distance, resting place, delay)
-    plan = [(bottle, 255, 5.6, (0.5, -0.35, -2.3), 0.0), (can, 135, 4.9, (-0.65, 0.0, -2.3), 0.1),
-            (ball, 225, 4.8, (0.05, 0.65, -2.4), 0.2), (bottle, 15, 6.0, (-0.1, 0.1, -1.75), 0.05),
-            (ball, 105, 6.4, (0.65, 0.3, -1.85), 0.3), (can, 345, 5.6, (0.0, -0.6, -1.7), 0.25)]
+    # (maker, way in between the posts and the rim floats in degrees, side it drifts in from,
+    #  start distance, resting place, delay)
+    plan = [(bottle, 255, 16, 5.6, (0.5, -0.35, -2.3), 0.0), (can, 135, 16, 4.9, (-0.65, 0.0, -2.3), 0.05),
+            (ball, 165, 16, 4.8, (0.05, 0.65, -2.4), 0.2), (bottle, 15, 16, 6.0, (-0.2, 0.45, -1.64), 0.35),
+            (ball, 45, -16, 6.4, (0.85, -0.3, -1.64), 0.15), (can, 285, -16, 5.6, (0.0, -0.6, -1.64), 0.25)]
 
-    def place(obj, t, angle, reach, slot):
-        obj.location = trash_path(t, angle, reach, slot)
+    def place(obj, t, angle, swirl, reach, slot):
+        obj.location, down = trash_path(t, angle, swirl, reach, slot)
         r = math.hypot(obj.location.x, obj.location.y)
         # Lengthwise towards the bin between the posts, turning freely further out.
         yaw = angle + 90 + 25 * max(r - GUARD_RADIUS - 0.9, 0)
-        obj.rotation_euler = (math.radians(90), 0, math.radians(yaw))
+        obj.rotation_euler = (math.radians(90 - down), 0, math.radians(yaw))
 
     still = {"hero": (0.5, 0.3, 1, 0.2, 0.25, 1), "cutaway": (1, 1, 1, 0.35, 0.3, None)}
-    for i, (make, angle, reach, slot, delay) in enumerate(plan):
+    for i, (make, angle, swirl, reach, slot, delay) in enumerate(plan):
         if not animated and still[mode][i] is None:
             continue
         obj = make(m, i)
         if not animated:
-            place(obj, still[mode][i], angle, reach, slot)
+            place(obj, still[mode][i], angle, swirl, reach, slot)
             continue
         for f in range(1, FRAMES + 1, 3):
-            place(obj, min(max((f / FRAMES - delay) / 0.65, 0), 1), angle, reach, slot)
+            place(obj, min(max((f / FRAMES - delay) / 0.65, 0), 1), angle, swirl, reach, slot)
             obj.keyframe_insert("location", frame=f)
             obj.keyframe_insert("rotation_euler", frame=f)
 
