@@ -1,6 +1,6 @@
 # Skimmer Fleet
 
-[![Tests](https://github.com/ChihebBENCHEIKH1/skimmer-fleet/actions/workflows/tests.yml/badge.svg)](https://github.com/ChihebBENCHEIKH1/skimmer-fleet/actions/workflows/tests.yml)
+[![Tests](https://github.com/ChihebBENCHEIKH1/skimmer-fleet/actions/workflows/tests.yml/badge.svg)](https://github.com/ChihebBENCHEIKH1/skimmer-fleet/actions/workflows/tests.yml) [![Security](https://github.com/ChihebBENCHEIKH1/skimmer-fleet/actions/workflows/security.yml/badge.svg)](SECURITY.md)
 
 **Solar water cleaners that spot trash, and a server that watches and moves them.**
 
@@ -80,6 +80,13 @@ An order to move that arrives more than 2 minutes after it was sent is not carri
 
 `design/box-preview.html` shows one box and the app side by side, without starting anything. It is a separate demo: its rules are a JavaScript copy of the C ones.
 
+## Attacked on every change
+
+Before a change is merged, the pipeline looks for holes in the code and the libraries, starts the server and attacks it as a logged-in operator.
+The attack must prove that it got in: with a wrong password the scanner also says "nothing found", so the check then fails.
+
+[SECURITY.md](SECURITY.md) shows what it found, how it was tested with holes planted on purpose, and what is still open.
+
 ## Design
 
 ![Dimensions](design/drawing.svg)
@@ -100,7 +107,7 @@ To see the fleet, start the server and open http://127.0.0.1:8080. It needs Java
 
 ```bash
 cd backend
-./gradlew test                            # 68 tests
+./gradlew test                            # 78 tests
 OPERATOR_PASSWORD=demo ./gradlew bootRun
 ```
 
@@ -113,6 +120,7 @@ OPERATOR_PASSWORD=demo ./gradlew bootRun
 | `firmware/` | Pump control, moving and vision in C, with tests |
 | `simulator/` | Many devices in one C program, running the firmware's code |
 | `backend/` | Kotlin server and web page for the fleet |
+| `security/` | The attack on the running server |
 | `design/` | Calculations and drawing |
 | `docs/` | The 3D page. Its model comes from `model/export_web.py` |
 

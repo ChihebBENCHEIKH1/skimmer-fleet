@@ -149,6 +149,9 @@ Silence does not count while the intake is down, or every restart would report t
 | `POST /api/demo/cut/{id}` | Operator. Cuts the connection of one device for 10 minutes on the lake |
 
 The server only accepts connections from the same computer. The password comes from the environment, never from the code.
+After 5 wrong passwords, an address has to wait one minute (status 429). [SECURITY.md](SECURITY.md) has the rest.
+
+[api.yaml](backend/api.yaml) describes the same calls in the OpenAPI format. A test fails when it does not match the server.
 
 ## Measured
 
@@ -187,7 +190,7 @@ Measured on 22 December 2026 on a laptop (Intel i7-13700H, limited to 28 W) with
 ```bash
 make -C firmware test           # pump, motors and vision
 make -C simulator test          # three days of 60 devices
-cd backend && ./gradlew test    # 68 tests
+cd backend && ./gradlew test    # 78 tests
 ```
 
 The biggest one starts the real C program with 100 devices for 12 simulated hours and crashes the intake again and again. All of its more than 140,000 messages must be in the store exactly once.

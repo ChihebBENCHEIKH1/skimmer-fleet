@@ -1,0 +1,37 @@
+# What ZAP does: it reads the list of calls, sends each one normally, then sends it again and again
+# with attacks in every field. attack.py starts it.
+env:
+  contexts:
+    - name: fleet
+      urls: ["http://127.0.0.1:18080"]
+      excludePaths: ["http://127.0.0.1:18080/api/live"]   # its answer never ends, and it takes no input
+  parameters: {failOnError: true, failOnWarning: false, progressToStdout: true}
+
+jobs:
+  - type: passiveScan-config
+    parameters: {scanOnlyInScope: true}
+
+  # Looked at and accepted. Each one has its reason, and everything else counts.
+  - type: alertFilter
+    alertFilters:
+      - {ruleId: 10105, newRisk: Info}   # password without HTTPS: this server only talks to its own computer
+      - {ruleId: 10202, newRisk: Info}   # no CSRF token: the login is a header that no browser adds by itself
+      - {ruleId: 40042, newRisk: Info}   # /actuator/health is open on purpose, and only says "UP"
+
+  - type: openapi
+    parameters: {apiFile: ../backend/api.yaml, targetUrl: "http://127.0.0.1:18080", context: fleet}
+
+  - type: spider   # the web page
+    parameters: {context: fleet, url: "http://127.0.0.1:18080/", maxDuration: 1}
+
+  - type: passiveScan-wait
+    parameters: {maxDuration: 2}
+
+  - type: activeScan
+    parameters: {context: fleet, maxScanDurationInMins: 15, threadPerHost: 4}
+
+  - type: report
+    parameters: {template: traditional-json, reportDir: ../backend/build, reportFile: attack.json}
+
+  - type: exitStatus
+    parameters: {errorLevel: Low, warnLevel: Informational, okExitValue: 0, warnExitValue: 0, errorExitValue: 1}

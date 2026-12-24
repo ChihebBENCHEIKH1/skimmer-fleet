@@ -4,6 +4,8 @@ __pycache__/
 firmware/test_move
 firmware/test_pump
 firmware/test_vision
+firmware/fuzz_order
+firmware/crash-*
 *.blend1
 simulator/fleet
 simulator/test_device
