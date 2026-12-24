@@ -92,10 +92,10 @@ class InMemoryFleetStore(devices: List<Device>, private val keep: Duration) : Fl
             openAlerts.remove(kind)?.let { id -> alerts.computeIfPresent(id) { _, it -> it.copy(closedAt = at) } }
         }
         changes.open.forEach { (kind, at) ->
-            openAlerts.getOrPut(kind) {
+            if (kind !in openAlerts) {
                 val alert = Alert(lastAlertId.incrementAndGet(), device.id, kind, openedAt = at)
                 alerts[alert.id] = alert
-                alert.id
+                openAlerts[kind] = alert.id
             }
         }
         changes.order?.let { settle(it) }
