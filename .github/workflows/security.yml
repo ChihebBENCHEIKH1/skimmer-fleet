@@ -25,7 +25,7 @@ jobs:
       matrix:
         include:
           - {language: java-kotlin, build-mode: manual, build: cd backend && ./gradlew classes --no-daemon --rerun-tasks}
-          - {language: c-cpp, build-mode: manual, build: make -C firmware test && make -C simulator fleet test}
+          - {language: c-cpp, build-mode: manual, build: make -C firmware test_pump test_move test_vision && make -C simulator fleet test_device}
           - {language: javascript-typescript, build-mode: none}
           - {language: python, build-mode: none}
           - {language: actions, build-mode: none}
