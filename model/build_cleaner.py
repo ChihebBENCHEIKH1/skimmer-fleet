@@ -6,6 +6,7 @@ Command line: blender -b -P build_cleaner.py -- hero --render out.png
 Scale: 1 Blender unit = 10 cm. The water surface is at z = 0.
 """
 import math
+import os
 import sys
 
 import bpy
@@ -19,8 +20,11 @@ BIN_RADIUS = 1.7
 BIN_TOP = 1.5         # the bin starts 15 cm down, leaving the rim room to move
 BIN_DEPTH = 5.2
 WALL = 0.1
-RIM_DEPTH = 0.06      # pump on: the lip sits 6 mm under the surface
-RIM_FLOAT_BOTTOM = 0.5
+RIM_DEPTH = 0.1       # pump on: the lip sits 10 mm under the surface
+RIM_BOTTOM = 2.6
+RIM_FLOAT_BOTTOM = 0.05
+RIM_FLOAT_TOP = 0.3   # the rim needs floats that stand out of the water, or it has no height to settle at
+RIM_FLOAT_SPAN = 60   # degrees around the rim. Water and trash flow in between the three floats
 FLOAT_DISTANCE = 4.2
 FLOAT_RADIUS = 1.02
 PANEL_WIDTH = 3.4     # one solar panel per float
@@ -186,12 +190,19 @@ def build_device(m, cut, lift):
     lathe("Bin collar", [(r, -2.2), (r + 0.12, -2.15), (r + 0.12, -1.85), (r, -1.8)],
           m["accent"], sweep, start, parent=parts["Bin"])
 
-    # Floating rim: a foam ring on a sleeve that slides inside the bin. It stays at
-    # the surface while the bin rises and sinks with the water level inside it.
-    top, foam = -RIM_DEPTH, -RIM_FLOAT_BOTTOM
-    lathe("Floating rim", [(r - 0.25, -2.6), (r - 0.13, -2.6), (r - 0.13, foam), (r + 0.22, foam), (r + 0.3, foam + 0.08),
-                           (r + 0.3, top), (r + 0.22, top), (r - 0.25, -0.45)],
+    # Floating rim: a thin ring that slides inside the bin and hangs from three floats. It stays
+    # at the surface while the bin rises and sinks with the water level inside it.
+    outside, inside = r - 0.13, r - 0.16
+    lathe("Floating rim", [(inside, -RIM_BOTTOM), (outside, -RIM_BOTTOM), (outside, -RIM_DEPTH), (inside, -RIM_DEPTH)],
           m["accent"], sweep, start, parent=parts["Rim"])
+    low, high = -RIM_FLOAT_BOTTOM, RIM_FLOAT_TOP
+    for a in (90, 210, 330):
+        for turn in (0, 360):  # only the part of each float that the cutaway shows
+            first, last = max(a + turn - RIM_FLOAT_SPAN / 2, start), min(a + turn + RIM_FLOAT_SPAN / 2, start + sweep)
+            if first < last:
+                lathe("Rim float", [(inside, low - 0.02), (outside, low - 0.02), (outside, low), (r + 0.24, low), (r + 0.3, low + 0.06),
+                                    (r + 0.3, high - 0.06), (r + 0.24, high), (inside, high)],
+                      m["accent"], last - first, first, 24, parts["Rim"])
 
     # Wildlife guard: posts wide enough apart for a bottle, fixed to the arms.
     ring = [polar(GUARD_RADIUS, i * 5) for i in range(72)]
@@ -262,52 +273,59 @@ def ball(m, i):
     return lathe(f"Ball {i}", pts, m["ball"], segments=32)
 
 
-def trash_path(t, angle, reach, slot):
-    """t from 0 to 1: drift in, pass between guard posts, drop into the bag."""
+AFLOAT = 0.24  # empty bottles and cans are light: most of them stays above the water
+TIP = 1.2      # from here on, a piece tips over the lip of the rim
+
+
+def trash_path(t, angle, swirl, reach, slot):
+    """t from 0 to 1: drift in, pass between guard posts and rim floats, tip over the lip into the bag.
+
+    Returns the place and how far the front points down, in degrees.
+    """
     if t < 0.75:
-        r = reach + (1.45 - reach) * (t / 0.75) ** 1.3
-        return Vector(polar(r, angle + 16 * max(r - GUARD_RADIUS - 0.6, 0), 0.05))
+        r = reach + (TIP - reach) * (t / 0.75) ** 1.3
+        return Vector(polar(r, angle + swirl * max(r - GUARD_RADIUS - 0.6, 0), AFLOAT)), 0
     k = (t - 0.75) / 0.25
     end = Vector(slot)
-    begin = Vector(polar(1.45, angle, 0.05))
-    pos = begin.lerp(end, k)
-    pos.z = 0.05 + (end.z - 0.05) * k * k
-    return pos
+    pos = Vector(polar(TIP, angle, AFLOAT)).lerp(end, k)
+    pos.z = AFLOAT + (end.z - AFLOAT) * k * k
+    return pos, 60 * math.sin(math.pi * k)
 
 
 def add_trash(m, mode):
     animated = mode == "animation"
-    # (maker, gap between posts in degrees, start distance, resting place, delay)
-    plan = [(bottle, 255, 5.6, (0.5, -0.35, -2.3), 0.0), (can, 135, 4.9, (-0.65, 0.0, -2.3), 0.1),
-            (ball, 225, 4.8, (0.05, 0.65, -2.4), 0.2), (bottle, 15, 6.0, (-0.1, 0.1, -1.75), 0.05),
-            (ball, 105, 6.4, (0.65, 0.3, -1.85), 0.3), (can, 345, 5.6, (0.0, -0.6, -1.7), 0.25)]
+    # (maker, way in between the posts and the rim floats in degrees, side it drifts in from,
+    #  start distance, resting place, delay)
+    plan = [(bottle, 255, 16, 5.6, (0.5, -0.35, -2.3), 0.0), (can, 135, 16, 4.9, (-0.65, 0.0, -2.3), 0.05),
+            (ball, 165, 16, 4.8, (0.05, 0.65, -2.4), 0.2), (bottle, 15, 16, 6.0, (-0.2, 0.45, -1.64), 0.35),
+            (ball, 45, -16, 6.4, (0.85, -0.3, -1.64), 0.15), (can, 285, -16, 5.6, (0.0, -0.6, -1.64), 0.25)]
 
-    def place(obj, t, angle, reach, slot):
-        obj.location = trash_path(t, angle, reach, slot)
+    def place(obj, t, angle, swirl, reach, slot):
+        obj.location, down = trash_path(t, angle, swirl, reach, slot)
         r = math.hypot(obj.location.x, obj.location.y)
         # Lengthwise towards the bin between the posts, turning freely further out.
         yaw = angle + 90 + 25 * max(r - GUARD_RADIUS - 0.9, 0)
-        obj.rotation_euler = (math.radians(90), 0, math.radians(yaw))
+        obj.rotation_euler = (math.radians(90 - down), 0, math.radians(yaw))
 
     still = {"hero": (0.5, 0.3, 1, 0.2, 0.25, 1), "cutaway": (1, 1, 1, 0.35, 0.3, None)}
-    for i, (make, angle, reach, slot, delay) in enumerate(plan):
+    for i, (make, angle, swirl, reach, slot, delay) in enumerate(plan):
         if not animated and still[mode][i] is None:
             continue
         obj = make(m, i)
         if not animated:
-            place(obj, still[mode][i], angle, reach, slot)
+            place(obj, still[mode][i], angle, swirl, reach, slot)
             continue
         for f in range(1, FRAMES + 1, 3):
-            place(obj, min(max((f / FRAMES - delay) / 0.65, 0), 1), angle, reach, slot)
+            place(obj, min(max((f / FRAMES - delay) / 0.65, 0), 1), angle, swirl, reach, slot)
             obj.keyframe_insert("location", frame=f)
             obj.keyframe_insert("rotation_euler", frame=f)
 
 
 def add_water(m, cut):
-    lip = BIN_RADIUS + 0.24
+    lip = BIN_RADIUS - 0.13
     sweep, start = (230, 335) if cut else (360, 0)
     outer = 7 if cut else 60
-    lathe("Water", [(lip, -RIM_DEPTH), (lip + 0.5, 0), (outer, 0), (outer, -0.02), (lip + 0.5, -0.02), (lip, -RIM_DEPTH - 0.02)],
+    lathe("Water", [(lip, 0.03 - RIM_DEPTH), (lip + 0.4, 0), (outer, 0), (outer, -0.02), (lip + 0.4, -0.02), (lip, 0.01 - RIM_DEPTH)],
           m["water"], sweep, start)
     if cut:  # blue backdrop so the waterline is easy to read
         box("Underwater backdrop", (60, 0.1, 20), (0, 7.2, -10.05), m["deep"])
@@ -391,7 +409,7 @@ def main(mode, output=None, samples=64, width=1280, trash=True):
 
     if exploded:
         # (text, label height, point on the part)
-        for text, z, point in [("Wildlife guard", 7.6, (1.9, 1.45, 7.2)), ("Floating rim", 5.2, (1.58, 1.22, 5.1)),
+        for text, z, point in [("Wildlife guard", 7.6, (1.9, 1.45, 7.2)), ("Floating rim", 5.2, (1.24, 0.96, 4.6)),
                                ("Trash-spotting camera", 3.9, (0.4, 4.9, 4.9)), ("Catch bag", 2.5, (1.1, 0.85, 1.9)),
                                ("Solar panels", 1.2, (1.7, 4.0, 1.8)), ("Floats, battery, electronics", -0.1, (4.2, -1.3, -0.1)),
                                ("Two motors", -1.4, (3.9, -2.2, -1.42)), ("Anchor on a winch", -2.6, (0.45, 4.2, -4.8)),
@@ -423,4 +441,5 @@ if __name__ == "__main__":
     size = int(args[args.index("--width") + 1]) if "--width" in args else 1280
     main(args[0] if args else MODE, out, int(args[args.index("--samples") + 1]) if "--samples" in args else 64, size)
     if "--save" in args:
-        bpy.ops.wm.save_as_mainfile(filepath=args[args.index("--save") + 1])
+        # Only the scene. A normal save adds editor settings, with the path of your home folder.
+        bpy.data.libraries.write(os.path.abspath(args[args.index("--save") + 1]), {bpy.context.scene}, path_remap="NONE", compress=True)

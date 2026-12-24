@@ -84,33 +84,39 @@ drop_at_stop = drop_at_limit + fall_mm_s * limit["BLOCKED_AFTER_MS"] / 1000 / (1
 rise_at_stop = drop_at_stop * rise_per_drop
 rim_travel = (size["BIN_TOP"] - size["RIM_FLOAT_BOTTOM"]) * 1000
 
-print(f"Energy, pump nearly always on : {always_on:4.0f} Wh/day, needs a {always_on / SUN_HOURS / USABLE:.0f} W panel")
-print(f"Energy, pump only for trash   : {on_demand:4.0f} Wh/day, needs a {on_demand / SUN_HOURS / USABLE:.0f} W panel")
-print(f"Three solar panels            : {panel_w:4.0f} W, {solar_day:.0f} Wh/day")
-print(f"False alarms                  : {false_alarms:4.1%} measured, solar allows up to {most_false_alarms:.1%}")
-print(f"Battery alone lasts           : {BATTERY_WH * 0.8 / on_demand:4.1f} days")
-print(f"Floats                        : {floats_l:4.1f} L, carry {floats_l / 2:.1f} kg half under water")
-print(f"Weight to carry               : {anchored_kg:4.1f} kg, {moving_kg:.1f} kg with the anchor up")
-print(f"Leans to the camera side      : {degrees(lean_anchored):4.1f} degrees, {degrees(lean_moving):.1f} with the anchor up")
-print(f"Bin rises                     : {rise_per_drop:4.2f} cm per cm of water drop inside")
-print(f"Rise when a full bag stops it : {rise_at_stop:4.0f} mm, rim can move {rim_travel:.0f} mm")
-print(f"Motors at {SPEED} m/s            : {motors_needed_w:4.0f} W needed, {MOTORS_W:.0f} W planned")
-print(f"Longest trip, {longest_trip_m:.0f} m           : {longest_trip_m / SPEED / 60:4.0f} min, {longest_trip_m * wh_per_m:.0f} Wh, from {limit['MOVE_START_MV'] / 1000:.2f} to {arrives_mv / 1000:.2f} V")
-print(f"Spare sun is enough for       : {metres_per_day:4.0f} m a day")
-print(f"Anchor holds in wind up to    : {anchor_wind * 3.6:4.0f} km/h")
 
-checks = {
-    "solar covers a day": solar_day >= on_demand,
-    "battery covers a day without sun": BATTERY_WH * 0.8 >= on_demand,
-    "floats carry the weight, anchor up": floats_l / 2 >= moving_kg,
-    "camera float stays above water, anchor up": floats_l / 3 >= camera_float_kg,
-    "rim stays level while pumping": 2 * size["BIN_RADIUS"] * lean_anchored < size["RIM_DEPTH"],
-    "rim keeps floating until the pump stops": rise_at_stop < rim_travel,
-    "motors are strong enough": MOTORS_W >= motors_needed_w,
-    "longest trip ends before the motors stop": arrives_mv > limit["MOVE_STOP_MV"],
-    "longest trip fits in the time limit": longest_trip_m / SPEED * 1000 < limit["GIVE_UP_MS"],
-    "simulator has the same sun": abs(simulated["SOLAR_WH_PER_DAY"] - solar_day) < 1,
-}
-for name, ok in checks.items():
-    print("OK  " if ok else "FAIL", name)
-raise SystemExit(not all(checks.values()))
+def main():
+    print(f"Energy, pump nearly always on : {always_on:4.0f} Wh/day, needs a {always_on / SUN_HOURS / USABLE:.0f} W panel")
+    print(f"Energy, pump only for trash   : {on_demand:4.0f} Wh/day, needs a {on_demand / SUN_HOURS / USABLE:.0f} W panel")
+    print(f"Three solar panels            : {panel_w:4.0f} W, {solar_day:.0f} Wh/day")
+    print(f"False alarms                  : {false_alarms:4.1%} measured, solar allows up to {most_false_alarms:.1%}")
+    print(f"Battery alone lasts           : {BATTERY_WH * 0.8 / on_demand:4.1f} days")
+    print(f"Floats                        : {floats_l:4.1f} L, carry {floats_l / 2:.1f} kg half under water")
+    print(f"Weight to carry               : {anchored_kg:4.1f} kg, {moving_kg:.1f} kg with the anchor up")
+    print(f"Leans to the camera side      : {degrees(lean_anchored):4.1f} degrees, {degrees(lean_moving):.1f} with the anchor up")
+    print(f"Bin rises                     : {rise_per_drop:4.2f} cm per cm of water drop inside")
+    print(f"Rise when a full bag stops it : {rise_at_stop:4.0f} mm, rim can move {rim_travel:.0f} mm")
+    print(f"Motors at {SPEED} m/s            : {motors_needed_w:4.0f} W needed, {MOTORS_W:.0f} W planned")
+    print(f"Longest trip, {longest_trip_m:.0f} m           : {longest_trip_m / SPEED / 60:4.0f} min, {longest_trip_m * wh_per_m:.0f} Wh, from {limit['MOVE_START_MV'] / 1000:.2f} to {arrives_mv / 1000:.2f} V")
+    print(f"Spare sun is enough for       : {metres_per_day:4.0f} m a day")
+    print(f"Anchor holds in wind up to    : {anchor_wind * 3.6:4.0f} km/h")
+
+    checks = {
+        "solar covers a day": solar_day >= on_demand,
+        "battery covers a day without sun": BATTERY_WH * 0.8 >= on_demand,
+        "floats carry the weight, anchor up": floats_l / 2 >= moving_kg,
+        "camera float stays above water, anchor up": floats_l / 3 >= camera_float_kg,
+        "rim stays level while pumping": 2 * size["BIN_RADIUS"] * lean_anchored < size["RIM_DEPTH"],
+        "rim keeps floating until the pump stops": rise_at_stop < rim_travel,
+        "motors are strong enough": MOTORS_W >= motors_needed_w,
+        "longest trip ends before the motors stop": arrives_mv > limit["MOVE_STOP_MV"],
+        "longest trip fits in the time limit": longest_trip_m / SPEED * 1000 < limit["GIVE_UP_MS"],
+        "simulator has the same sun": abs(simulated["SOLAR_WH_PER_DAY"] - solar_day) < 1,
+    }
+    for name, ok in checks.items():
+        print("OK  " if ok else "FAIL", name)
+    return all(checks.values())
+
+
+if __name__ == "__main__":
+    raise SystemExit(not main())

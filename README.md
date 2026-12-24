@@ -6,7 +6,7 @@
 
 A floating bin that collects trash from calm water. It runs on solar power, and a small camera starts the pump only when it sees trash.
 
-This is a **concept**: 3D model, calculations, tested C code, a trained vision model and a server that watches and moves a fleet of simulated devices. No physical unit has been built.
+This is a **concept**: 3D model, engineering parts, calculations, tested C code, a trained vision model and a server that watches and moves a fleet of simulated devices. No physical unit has been built.
 
 [![Concept render](renders/hero.png)](https://chihebbencheikh1.github.io/skimmer-fleet/)
 
@@ -27,8 +27,8 @@ This is a **concept**: 3D model, calculations, tested C code, a trained vision m
 
 | | Pump nearly always on | Pump only for trash |
 |---|---|---|
-| Energy per day | 610 Wh | 88 Wh |
-| Solar panel needed | 249 W | 36 W |
+| Energy per day | 610 Wh | 92 Wh |
+| Solar panel needed | 249 W | 38 W |
 
 The device has room for 40 W of panels. Without the camera, solar power would not be enough.
 These numbers assume trash is in view 10 % of the time and 3.5 hours of full sun a day, so spring to autumn. They include the pump time lost to the false alarms measured below.
@@ -41,14 +41,14 @@ Orange squares are the model's own answers on the first twelve test pictures. A 
 
 | New pictures from Blender | Same kinds of trash as in training | Kinds it never saw (cups, cartons) |
 |---|---|---|
-| Pictures tested | 995 | 300 |
-| Pictures with trash that it caught | 64 % | 79 % |
-| Pictures without trash that fooled it | 1.0 % | 1.3 % |
+| Pictures tested | 993 | 300 |
+| Pictures with trash that it caught | 64 % | 77 % |
+| Pictures without trash that fooled it | 1.6 % | 2.0 % |
 
 It is strict on purpose. A leaf that fools the camera wastes battery, and solar power can only afford 2.7 % false alarms.
 Missed trash is less serious, because the camera looks again a few times a minute.
 
-**Weak spot:** it finds 37 % of the pieces close to the bin, against 57 % of those further away. Close pieces are often cut off by the edge of the picture or half hidden by a float, and the training set has fewer of them.
+**Weak spot:** it finds 30 % of the pieces close to the bin, against 54 % of those further away. Close pieces are often cut off by the edge of the picture or half hidden by a float, and the training set has fewer of them.
 
 The model has 17,589 numbers and runs in plain C without libraries.
 
@@ -87,6 +87,21 @@ The attack must prove that it got in: with a wrong password the scanner also say
 
 [SECURITY.md](SECURITY.md) shows what it found, how it was tested with holes planted on purpose, and what is still open.
 
+## Engineered part by part
+
+![The engineering model](renders/engineering.png)
+
+A second model is made to be built. It has 68 pieces with real walls, screw holes, seals and bent tubes. It is saved as STEP, the format that SolidWorks and similar programs open: [skimmer.step](cad/skimmer.step).
+It is written in Python, so every change is checked before it is merged: do the parts fit, is everything held, can it be printed, does it float upright?
+
+**It proved the first design wrong.** The foam ring that lets the water in had about 4 kg too much lift and would have jumped out of the bin. Now a thin ring hangs from three small floats.
+
+![Cut through the middle](renders/section.png)
+
+[cad/README.md](cad/README.md) shows the parts, what else it found, the checks and a workshop drawing.
+
+**Limit:** nothing has been printed yet, and the file was opened again by a script, not in SolidWorks itself.
+
 ## Design
 
 ![Dimensions](design/drawing.svg)
@@ -121,6 +136,7 @@ OPERATOR_PASSWORD=demo ./gradlew bootRun
 | `simulator/` | Many devices in one C program, running the firmware's code |
 | `backend/` | Kotlin server and web page for the fleet |
 | `security/` | The attack on the running server |
+| `cad/` | Engineering model: parts, checks and workshop drawing |
 | `design/` | Calculations and drawing |
 | `docs/` | The 3D page. Its model comes from `model/export_web.py` |
 

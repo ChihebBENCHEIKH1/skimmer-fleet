@@ -1,0 +1,5 @@
+# Known holes that were looked at and cannot be reached here. Each one has an end date: after it, the check fails again.
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+ignoreUntil = 2027-02-01
+reason = "Pillow's ImageMath can crash on a crafted picture. No fixed version yet. Nothing here uses ImageMath or opens pictures from strangers."

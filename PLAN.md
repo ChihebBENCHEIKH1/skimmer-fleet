@@ -1,12 +1,12 @@
 # Plan
 
-The concept is finished: 3D model, drawing, calculations, tested C code, a trained vision model, and a server that watches and moves a simulated fleet.
+The concept is finished: 3D model, engineering parts, drawing, calculations, tested C code, a trained vision model, and a server that watches and moves a simulated fleet.
 The steps below go from the concept to a real device. Each one answers the biggest open question first.
 
 | Step | What to do | Done when |
 |---|---|---|
 | 1. Real photos | Take 200 or more photos of floating trash, leaves and empty water from about 50 cm above the surface. Test the model on them, then train it again with part of them. | On photos it never saw, it has at most 2 % false alarms and still catches at least 70 % of photos with trash. More false alarms would drain the battery. Include many photos with trash close to the bin, where the model is weakest today |
-| 2. Bathtub test of the rim | Bucket, foam ring that slides on it, small 12 V pump. No electronics. | The rim stays at the surface from pump off to full bag |
+| 2. Bathtub test of the rim | Bucket, thin ring on three floats with a rubber seal, small 12 V pump. No electronics. | The ring slides without sticking, its edge stays under water from pump off to full bag, and most of the water comes over the edge and not past the seal |
 | 3. Board on the desk | Run `vision.c` and `pump_control.c` on the ESP32-S3 with a lamp instead of the pump. | Speed and power are measured and entered in `design/budget.py`. The level sensor, once calibrated, is within 10 mm in a bucket |
 | 4. Solar on the balcony | One panel, charger and battery for a week, with a resistor as the load. | Real energy per day is known |
 | 5. Motors and anchor in a pool | Two motors, GPS, compass and winch on a floating board, on a rope the whole time. | It reaches a place 50 m away within 3 m, and the anchor holds. Real power and speed are entered in `design/budget.py` |
@@ -26,13 +26,14 @@ Steps 1 and 2 are cheap and can change the design, so do them before buying the 
 | F. Security checks: **done** | Every change is scanned, and the running server is attacked, see [SECURITY.md](SECURITY.md) | Holes planted on purpose stop the merge |
 | G. Device test bench | The C code runs on an emulated ESP32-S3 and talks to the real queue. The emulator has no Wi-Fi and no sensors, so those stay simulated | A push that breaks the device code is stopped before anyone touches a board |
 | H. Safe updates | Signed new versions go to a few boxes first | An update that makes them worse stops by itself |
+| I. Engineering model: **done** | Every part with its real walls, holes and gaps, as files that SolidWorks can open, see [cad/README.md](cad/README.md) | A part that does not fit, or that nothing holds, stops the merge |
 
 These steps do not depend on the ones above. G needs D, and H needs G. The open ones are optional.
 Driving by hand could come after step 5. The motors must then stop after 2 seconds without a new command.
 
 ## Open questions
 
-- **Waves:** the lip is only 6 mm under water, so small waves change the flow.
+- **Waves:** the edge of the rim is only about 10 mm under water, so small waves change the flow.
 - **Wildlife:** the guard and the pauses are ideas, not proven protection. Do not leave the device alone until this is checked.
 - **Winter:** there is less sun, so the pump would run less.
 - **Watchdog:** if the program gets stuck, nothing stops the pump or the motors yet.

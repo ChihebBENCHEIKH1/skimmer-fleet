@@ -9,18 +9,19 @@ It is a concept: the numbers are calculated or tested on a computer, not measure
 
 | # | The device must | How it is checked | Result |
 |---|---|---|---|
-| 1 | Run on solar power alone from spring to autumn | `design/budget.py` | 99 Wh in, 88 Wh used per day |
-| 2 | Last a day without sun | `design/budget.py` | 1.2 days |
+| 1 | Run on solar power alone from spring to autumn | `design/budget.py` | 99 Wh in, 92 Wh used per day |
+| 2 | Last a day without sun | `design/budget.py` | 1.1 days |
 | 3 | Float with its floats at most half under water | `design/budget.py` | Carries 7.3 kg, weighs about 7.1 kg with the anchor up |
-| 4 | Keep its rim at the surface while the level inside drops | `design/budget.py` | Needs 82 mm of travel, has 100 mm |
+| 4 | Keep the edge of its rim just under water while the level inside drops | `design/budget.py`, `cad/check.py` | 8 to 20 mm under water. Needs 82 mm of travel, has 145 mm |
 | 5 | Pump only when there is trash to collect | C tests | Passes |
 | 6 | Stop by itself: bag full, no water, jam, low battery, broken sensor | C tests | Passes |
-| 7 | See floating trash and ignore leaves and foam | Test images made in Blender | Catches 64 % of pictures with trash, 1.0 % false alarms |
+| 7 | See floating trash and ignore leaves and foam | Test images made in Blender | Catches 64 % of pictures with trash, 1.6 % false alarms |
 | 8 | Give the same answer in C as the trained model | C tests | Passes, difference under 0.001 |
 | 9 | Let small animals escape | Not checked | 2 min pause after 10 min of pumping, 117 mm between posts |
 | 10 | Stay where it is without using energy | `design/budget.py` | An anchor holds it in wind up to about 34 km/h |
 | 11 | Reach any place on the lake in one trip | `design/budget.py` | 800 m in 44 min, in calm water |
 | 12 | Never carry out a late, repeated or unsafe order | C tests | Passes |
+| 13 | Be possible to build: parts fit, nothing is loose, printed parts fit a home printer | `cad/check.py` | Passes, 68 pieces. Nothing has been built yet |
 
 Requirements 1 to 4, 10 and 11 depend on assumed values such as pump power, part weights and how well the anchor holds. They are listed at the top of `design/budget.py`.
 
@@ -83,7 +84,7 @@ In the code, `Stopped` is four separate states, so the device can say what is wr
 3. Cells over the bin opening are ignored. Otherwise trash already in the bag would keep the pump running.
 4. If any other cell scores above the threshold in two pictures in a row, the pump is asked to run.
 
-**Why it is strict:** a false alarm runs the pump for nothing. If the leaf that caused it stays in view, so does the false alarm. The solar panels can only afford 2.7 % of these (`design/budget.py`), so the threshold is set for at most 1 % on the tuning pictures. The price is that it misses more trash per picture. Trash that stays in view gets another chance in the next picture.
+**Why it is strict:** a false alarm runs the pump for nothing. If the leaf that caused it stays in view, so does the false alarm. The solar panels can only afford 2.7 % of these (`design/budget.py`), so the threshold is set for at most 1 % on the tuning pictures. On new pictures it is 1.6 %. The price is that it misses more trash per picture. Trash that stays in view gets another chance in the next picture.
 
 It needs about 4.2 million multiplications per picture and 216 KB of working memory, so the board needs PSRAM.
 Its speed on an ESP32-S3 has not been measured. The design needs only a few pictures a minute.
@@ -113,19 +114,28 @@ stateDiagram-v2
 
 **Steering.** One motor sits under each battery float. Both together push it forward, one faster than the other turns it. It needs no rudder. Each propeller has a ring against weed, fish and fingers.
 
-**Why it needs an anchor.** The first version had nothing that kept it in place. By a rough estimate, a wind of 18 km/h would push it about 500 m in an hour. Holding still with the motors would take about 40 Wh a day, and the sun leaves only about 11. So a 1 kg anchor holds it, and a small winch lifts it before a trip.
+**Why it needs an anchor.** The first version had nothing that kept it in place. By a rough estimate, a wind of 18 km/h would push it about 500 m in an hour. Holding still with the motors would take about 40 Wh a day, and the sun leaves only about 7. So a 1 kg anchor holds it, and a small winch lifts it before a trip.
 
 - The winch sits dry in the box on the camera float. The rope runs down through the float, so the winch needs no seal under water.
 - With the anchor up, the device leans about 3 degrees to that side.
 - It needs about 1 m of water or more.
 
-**How far it can go.** At 0.3 m/s, a slow walk, both motors need about 14 W. The longest trip on the simulated lake takes 11 Wh, and the battery ends at 12.03 V. That is close to the 12.0 V limit, and only counts for calm water: against wind the device may stop on the way and drop its anchor. The spare sun of a day is enough for about 800 m, so this is for one long trip a day at most, not for driving around after trash.
+**How far it can go.** At 0.3 m/s, a slow walk, both motors need about 14 W. The longest trip on the simulated lake takes 11 Wh, and the battery ends at 12.03 V. That is close to the 12.0 V limit, and only counts for calm water: against wind the device may stop on the way and drop its anchor. The spare sun of a day is enough for about 520 m, so the longest trip also takes some of the next day's. This is for moving to a better place now and then, not for driving around after trash.
 
 ## Why the rim floats separately
 
 Pumping lowers the water inside the bin. The bin then weighs less and rises, by about 0.8 cm for each cm of drop.
 A rim fixed to the bin would come out of the water and stop collecting.
-So the rim is a separate foam ring that slides on the bin and stays at the surface.
+So the rim is a separate part that slides in the bin and follows the surface.
+
+It is a thin plastic ring that hangs from three small foam floats:
+
+- **Why floats that stand out of the water:** something completely under water has no height where it stops. It goes up or it sinks. The floats cross the surface, so they sink exactly as deep as the weight needs.
+- **Why not one ring of foam:** that was the first design. It had about 4 kg too much lift and would have jumped out of the bin.
+- **Why the ring is thin:** when the pump runs, the water inside stands lower than outside, and that pushes down on the ring. A thin wall gives it less to push on. The edge goes from 8 mm under water at the start to 20 mm with a full bag.
+- **Why it has a seal:** the 3 mm gap it slides in would let in 1.3 litres a second, more than the pump moves.
+
+The [engineering model](cad/README.md) showed all of this. The picture looked right the whole time.
 
 ## Wiring
 
@@ -178,8 +188,10 @@ Example parts. Check the datasheets and prices before buying.
 | Motor drivers | 3 H-bridges, 12 V, forwards and backwards | |
 | Position | GPS receiver with compass | As used for small drones |
 | Connection | Modem for the mobile network, because Wi-Fi does not reach far on a lake | LTE-M, where it is available |
-| Floats and rim | Closed-cell foam, coated | |
-| Bin, guard, arms | Plastic bin, stainless steel tube | |
+| Floats | Closed-cell foam, coated | |
+| Rim | Thin plastic ring (HDPE), three foam floats, rubber seal | |
+| Bin, guard, arms | Plastic bin (HDPE), aluminium tube | |
+| Brackets, boxes, motor rings | 6 kinds, 17 pieces, printed in ASA, which stands sun and water | [parts.csv](cad/parts.csv) has every size |
 | Bag | Reusable net | |
 
 ## What can fail
@@ -188,6 +200,7 @@ Example parts. Check the datasheets and prices before buying.
 |---|---|---|
 | Bag full | Water inside drops under 38 cm for 5 s: stops and waits for a person | Limit must be measured |
 | No water | Level under 5 cm: stops at once | Needs the level sensor corrections described under wiring |
+| Rim sticks in the bin | No water flows in, so the level drops and it stops as if the bag were full | A person comes and finds an empty bag. The bathtub test must show that the ring slides freely |
 | Pump jammed | Over 5 A for 0.5 s: stops | Limit depends on the pump |
 | Battery low | Stops under 12.0 V, restarts above 13.1 V | |
 | Level, current or battery sensor broken | Stops | Code must detect a loose wire |
@@ -213,7 +226,9 @@ Example parts. Check the datasheets and prices before buying.
 | Two motors | One motor and a rudder | It can turn on the spot, and no rudder can jam |
 | Anchor | Motors that hold it in place | Uses no energy while it stays |
 | "Go to this place" | Driving by hand | It works with a slow or broken connection |
-| Pump on demand | Pump always on | 88 Wh a day instead of 610 Wh |
+| Pump on demand | Pump always on | 92 Wh a day instead of 610 Wh |
+| Thin rim on three small floats | One ring of foam | It stops at the right height, the foam ring did not |
+| Engineering model in Python | SolidWorks by hand | Every change can be checked by itself, and SolidWorks reads the result |
 | Three floats | Fixed to a dock | Works anywhere on calm water and resists tilting |
 | Training images from Blender | Only real photos | Free, labelled automatically, and shows the camera's exact view |
 

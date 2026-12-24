@@ -72,8 +72,8 @@ def add_water(m, device):
     """A round piece of the lake, with the same trash as in the first picture of the README."""
     water = model.group("Water")
     water.parent = device
-    lip = model.BIN_RADIUS + 0.24
-    model.lathe("Lake", [(lip, -model.RIM_DEPTH), (lip + 0.5, 0), (WATER_RADIUS, 0), (WATER_RADIUS, -WATER_DEPTH), (0.001, -WATER_DEPTH)],
+    lip = model.BIN_RADIUS - 0.13
+    model.lathe("Lake", [(lip, 0.03 - model.RIM_DEPTH), (lip + 0.4, 0), (WATER_RADIUS, 0), (WATER_RADIUS, -WATER_DEPTH), (0.001, -WATER_DEPTH)],
                 m["lake"], parent=water)
     others = set(bpy.data.objects)
     model.add_trash(m, "hero")

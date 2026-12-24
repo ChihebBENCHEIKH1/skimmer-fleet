@@ -5,6 +5,10 @@ updates:
     directory: /backend
     schedule: {interval: weekly}
     groups: {libraries: {patterns: ["*"]}}
+  - package-ecosystem: uv
+    directory: /cad
+    schedule: {interval: weekly}
+    groups: {engineering: {patterns: ["*"]}}
   - package-ecosystem: github-actions
     directory: /
     schedule: {interval: weekly}
