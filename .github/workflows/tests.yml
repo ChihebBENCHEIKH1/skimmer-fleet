@@ -44,7 +44,7 @@ jobs:
           python-version: "3.13"
           cache: pip
           cache-dependency-path: cad/requirements.txt
-      - run: pip install --require-hashes --only-binary :all: -r cad/requirements.txt
+      - run: "pip install --require-hashes --only-binary :all: -r cad/requirements.txt"
       - run: python cad/check.py
       - name: The drawings and the parts list were made again after the last change
         run: |
