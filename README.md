@@ -91,7 +91,7 @@ The attack must prove that it got in: with a wrong password the scanner also say
 
 ![The engineering model](renders/engineering.png)
 
-A second model is made to be built. It has 68 pieces with real walls, screw holes, seals and bent tubes, and it opens in programs such as SolidWorks: [skimmer.step](cad/skimmer.step).
+A second model is made to be built. It has 68 pieces with real walls, screw holes, seals and bent tubes. It is saved as STEP, the format that SolidWorks and similar programs open: [skimmer.step](cad/skimmer.step).
 It is written in Python, so every change is checked before it is merged: do the parts fit, is everything held, can it be printed, does it float upright?
 
 **It proved the first design wrong.** The foam ring that lets the water in had about 4 kg too much lift and would have jumped out of the bin. Now a thin ring hangs from three small floats.
