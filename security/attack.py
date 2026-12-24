@@ -80,7 +80,7 @@ def answers():
     return counts
 
 
-def problems():
+def problems(before):
     found = []
     report = json.loads((HOME / "backend/build/attack.json").read_text())
     for site in report["site"]:
@@ -99,7 +99,7 @@ def problems():
         if got_in < FEWEST and call != "GET /api/live":
             found.append(f"The attack got into {call} only {got_in} times")
     for call, statuses in counts.items():
-        broken = sum(times for status, times in statuses.items() if status.startswith("5"))
+        broken = sum(times - before.get(call, {}).get(status, 0) for status, times in statuses.items() if status.startswith("5"))
         if broken:
             found.append(f"{call} failed {broken} times, by the server's own count (status 5xx)")
 
@@ -114,8 +114,9 @@ def problems():
 
 server = start_server()
 try:
+    before = answers()   # while it starts, the server is right to say "not ready yet" (503)
     status = attack()
-    found = problems()
+    found = problems(before)
 finally:
     server.terminate()
     server.wait(20)
