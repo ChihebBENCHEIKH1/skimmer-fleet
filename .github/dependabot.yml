@@ -5,6 +5,9 @@ updates:
     directory: /backend
     schedule: {interval: weekly}
     groups: {libraries: {patterns: ["*"]}}
+    ignore:   # The two Kotlin plugins. GitHub's code scan can't read Kotlin 2.5 yet: delete this block when it can.
+      - {dependency-name: jvm, versions: ["[2.5,)"]}
+      - {dependency-name: plugin.spring, versions: ["[2.5,)"]}
   - package-ecosystem: uv
     directory: /cad
     schedule: {interval: weekly}
